@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import auth from '../middleware/auth.js'
 import { supabase } from '../supabase.js'
+import { fetchTmdb, TmdbHttpError } from '../tmdb.js'
 
 const router = Router()
 const publicProfileColumns = 'username, display_name, created_at'
@@ -14,17 +15,16 @@ function publicProfile(user) {
 }
 
 function parsePagination(query) {
-  const { page: pageParam = '1', limit: limitParam = '20' } = query
-  if (typeof pageParam !== 'string' || !/^\d+$/.test(pageParam) ||
-      typeof limitParam !== 'string' || !/^\d+$/.test(limitParam)) {
-    return { error: 'page must be a positive integer and limit must be an integer from 1 to 100.' }
+  const { page: pageParam = '1' } = query
+  if (typeof pageParam !== 'string' || !/^\d+$/.test(pageParam)) {
+    return { error: 'page must be a positive integer.' }
   }
 
   const page = Number(pageParam)
-  const limit = Number(limitParam)
+  const limit = 20
   const offset = (page - 1) * limit
-  if (page < 1 || limit < 1 || limit > 100 || !Number.isSafeInteger(offset + limit)) {
-    return { error: 'page or limit is out of range. Use page >= 1 and limit from 1 to 100.' }
+  if (page < 1 || !Number.isSafeInteger(offset + limit)) {
+    return { error: 'page is out of range.' }
   }
 
   return { page, limit, offset }
@@ -32,6 +32,21 @@ function parsePagination(query) {
 
 function findUserId(username) {
   return supabase.from('users').select('id').eq('username', username).maybeSingle()
+}
+
+async function fetchReviewMovie(movieId) {
+  try {
+    const movie = await fetchTmdb(`/movie/${movieId}`)
+    return {
+      id: movie.id,
+      title: movie.title,
+      posterPath: movie.poster_path,
+      releaseDate: movie.release_date,
+    }
+  } catch (error) {
+    if (error instanceof TmdbHttpError && error.status === 404) return null
+    throw error
+  }
 }
 
 function listFollowProfiles(ownerColumn, profileColumn) {
@@ -58,7 +73,6 @@ function listFollowProfiles(ownerColumn, profileColumn) {
       return res.json({
         users: follows.slice(0, limit).map(({ profile }) => publicProfile(profile)),
         page,
-        limit,
         hasMore: follows.length > limit,
       })
     } catch { return res.status(500).json({ error: 'List failed to load.' }) }
@@ -142,16 +156,23 @@ router.get('/:username/reviews', async (req, res) => {
 
     if (reviewsError) throw reviewsError
 
+    const pageReviews = reviews.slice(0, limit)
+    const movieIds = new Set(pageReviews.map(row => row.movie_id))
+    const movies = await Promise.all(
+      Array.from(movieIds, async movieId => [movieId, await fetchReviewMovie(movieId)]),
+    )
+    const moviesById = new Map(movies)
+
     return res.json({
-      reviews: reviews.slice(0, limit).map(row => ({
+      reviews: pageReviews.map(row => ({
         id: row.id,
         movieId: row.movie_id,
+        movie: moviesById.get(row.movie_id),
         score: row.score,
         review: row.review,
         createdAt: row.created_at,
       })),
       page,
-      limit,
       hasMore: reviews.length > limit,
     })
   } catch {
