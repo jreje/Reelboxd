@@ -1,3 +1,5 @@
+import { scheduleTmdbRequest } from './middleware/limiter.js'
+
 const TMDB_BASE_URL = 'https://api.themoviedb.org'
 const TMDB_TIMEOUT_MS = 5000
 
@@ -24,13 +26,13 @@ export async function fetchTmdb(path, params = {}) {
   url.pathname = `/3${path}`
   url.search = new URLSearchParams(params).toString()
 
-  const response = await fetch(url, {
+  const response = await scheduleTmdbRequest(() => fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: 'application/json',
     },
     signal: AbortSignal.timeout(TMDB_TIMEOUT_MS),
-  })
+  }))
 
   if (!response.ok) {
     await response.body?.cancel().catch(() => {})
