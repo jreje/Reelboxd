@@ -56,4 +56,39 @@ router.get('/:movieId', async (req, res) => {
   }
 })
 
+router.get('/random', async (req, res) => {
+  try {
+    const page = Math.floor(Math.random() * 20) + 1
+
+    const { results } = await fetchTmdb('/movie/popular', {
+      page,
+    })
+
+    const movies = results.filter(
+      movie => movie.poster_path && movie.backdrop_path
+    )
+
+    if (!movies.length) {
+      return res.status(404).json({
+        error: 'No movies found.',
+      })
+    }
+
+    const movie = movies[Math.floor(Math.random() * movies.length)]
+
+    return res.json({
+      id: movie.id,
+      title: movie.title,
+      poster: movie.poster_path,
+      backdrop: movie.backdrop_path,
+      overview: movie.overview,
+      releaseDate: movie.release_date,
+    })
+  } catch {
+    return res.status(502).json({
+      error: 'Random movie is unavailable.',
+    })
+  }
+})
+
 export default router
