@@ -11,17 +11,19 @@ export default function SignInPage() {
     const [showPassword, setShowPassword] = useState(false);
 
     const logIn = async () => {
-        // const { data, error } = await supabase.auth.signInWithPassword({
-        //     email: email,
-        //     password: password
-        // });
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
 
-        // if (error) {
-        //     window.alert("Sign in error: " + error.message);
-        //     return;
-        // }
+        if (error) {
+            window.alert("Sign in error: " + error.message);
+            return;
+        }
 
-        // window.location.replace("/");
+        window.location.replace("/");
+
+        // This should be about it for logging in I think.
     }
 
     return (

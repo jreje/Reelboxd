@@ -4,6 +4,7 @@ import { Input } from '@base-ui/react';
 import '../../App.css'
 import { useState } from 'react';
 import { supabase } from '../../../supabase';
+import { createUser } from '/api/users'
 
 export default function SignUpPage() {
     const [name, setName] = useState("");
@@ -13,7 +14,20 @@ export default function SignUpPage() {
     const [showPassword, setShowPassword] = useState(false);
 
     const signUp = async () => {
-        //TODO
+        const { data, error } = await supabase.auth.signUp({
+            email: email,
+            password: password
+        });
+
+        if (error) {
+            window.alert("Sign up error: " + error.message);
+            return;
+        }
+
+        // !!!
+        // Here is where the actual account creation would happen
+        // With the backend
+        // !!!
     }
 
     return (
