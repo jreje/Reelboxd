@@ -1,5 +1,5 @@
-import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
-import { Menu } from 'lucide-react'
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from "./ui/sheet";
+import { Menu, X } from 'lucide-react'
 
 export default function NavigationBar() {
     return (
@@ -16,7 +16,10 @@ export default function NavigationBar() {
                     <SheetTrigger className="mr-4">
                         <Menu size={32} className="text-white" />
                     </SheetTrigger>
-                    <SheetContent className="bg-reel-background [&>button]:text-white">
+                    <SheetContent showCloseButton={false} className="bg-reel-background [&>button]:text-white [&>button>svg]:size-24">
+                        <SheetClose className="absolute top-4 right-4 cursor-pointer">
+                            <X className="size-8!" />
+                        </SheetClose>
                         <ul className="flex flex-col gap-8 items-end mt-18 mr-6 text-lg">
                             <li><a href="#" className="text-white">Sign In / Create Account</a></li>
                             <li><a href="#" className="text-white">Films</a></li>
