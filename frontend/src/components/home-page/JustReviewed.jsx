@@ -16,7 +16,7 @@ export default function JustReviewed() {
                 <img src="https://placehold.co/720x1280" alt="Movie" />
             </div>
             <h3 className="text-center text-2xl font-thin text-white mt-10">Write and share reviews. Compile your own lists. Share your life in film.</h3>
-            <h4 className="text-center mt-4">Below are some popular reviews and lists from this week. <a className="text-white" href="#">Sign up</a> to create your own.</h4>
+            <h4 className="text-center mt-2">Below are some popular reviews and lists from this week. <a className="text-white" href="#">Sign up</a> to create your own.</h4>
         </div>
     )
 }
