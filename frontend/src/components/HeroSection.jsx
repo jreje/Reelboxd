@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Button } from "./ui/button";
 
 export default function HeroSection() {
 
@@ -23,7 +24,7 @@ export default function HeroSection() {
     }, []);
 
     return (
-        <div className="grid ">
+        <div className="grid">
             {movie && (
                 <div className="relative col-start-1 row-start-1">
                     <img className="h-100 object-cover" src={`https://image.tmdb.org/t/p/original${movie.backdrop}`} alt={movie.title + " poster"} />
@@ -35,6 +36,7 @@ export default function HeroSection() {
                 <span>Track the films you watch.</span>
                 <span>Tell your friends what's up.</span>
                 <span>Find your next film.</span>
+                <Button className="bg-reel-primary mx-8 py-6 text-lg font-semibold mt-4">Get started -- It's free!</Button>
             </div>
 
         </div>
