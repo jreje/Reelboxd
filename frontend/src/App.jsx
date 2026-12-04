@@ -4,12 +4,14 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
 import NavigationBar from './components/NavigationBar'
+import HeroSection from './components/HeroSection'
 
 function App() {
 
   return (
     <>
       <NavigationBar />
+      <HeroSection />
     </>
   )
 }
