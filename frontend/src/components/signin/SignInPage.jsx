@@ -3,6 +3,7 @@
 import { Input } from '@base-ui/react';
 import '../../App.css'
 import { useState } from 'react';
+import { supabase } from '../../../supabase.js';
 
 export default function SignInPage() {
     const [email, setEmail] = useState("");
@@ -10,7 +11,17 @@ export default function SignInPage() {
     const [showPassword, setShowPassword] = useState(false);
 
     const logIn = async () => {
-        //TODO
+        // const { data, error } = await supabase.auth.signInWithPassword({
+        //     email: email,
+        //     password: password
+        // });
+
+        // if (error) {
+        //     window.alert("Sign in error: " + error.message);
+        //     return;
+        // }
+
+        // window.location.replace("/");
     }
 
     return (

@@ -3,6 +3,7 @@
 import { Input } from '@base-ui/react';
 import '../../App.css'
 import { useState } from 'react';
+import { supabase } from '../../../supabase';
 
 export default function SignUpPage() {
     const [name, setName] = useState("");
