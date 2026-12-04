@@ -2,7 +2,6 @@ import FavoriteFilms from "./FavoriteFilms";
 import ProfileHeader from "./ProfileHeader";
 import Following from "./Following";
 import RecentReviews from "./RecentReviews";
-import Sidebar from "./Sidebar";
 
 export default function ProfilePage() {
     return (
@@ -13,11 +12,7 @@ export default function ProfilePage() {
                     <FavoriteFilms/>
                     <RecentReviews/>
                     <Following/>
-                </section>
-
-                <div className="w-1/4">
-                    <Sidebar/> 
-                </div>
+                </section>  
             </main>
         </div>
     );
