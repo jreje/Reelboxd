@@ -6,6 +6,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+    --font-sans: "Inter", sans-serif;
+    --font-serif: "Source Serif 4", serif;
     --color-reel-background: #14181C;
     --color-reel-primary: #00AC1C;
     --color-background: var(--background);
@@ -124,7 +126,7 @@
     @apply border-border outline-ring/50;
     }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
     }
   html {
     @apply font-sans;

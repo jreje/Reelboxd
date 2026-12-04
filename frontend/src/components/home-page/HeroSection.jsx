@@ -32,11 +32,11 @@ export default function HeroSection() {
                     <div className="absolute inset-0 bg-linear-to-t from-reel-background via-transparent to-transparent" />
                 </div>
             )}
-            <div className="flex flex-col text-center text-3xl text-white col-start-1 row-start-1 z-50 font-bold place-self-center">
+            <div className="flex flex-col text-center text-2xl text-white col-start-1 row-start-1 z-50 font-bold place-self-center font-serif">
                 <span>Track the films you watch.</span>
                 <span>Tell your friends what's up.</span>
                 <span>Find your next film.</span>
-                <Button className="bg-reel-primary mx-8 py-6 text-lg font-semibold mt-4">Get started -- It's free!</Button>
+                <Button className="bg-reel-primary mx-8 py-6 text-lg font-semibold mt-4 font-sans">Get started -- It's free!</Button>
             </div>
         </div>
 
