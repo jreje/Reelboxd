@@ -1,0 +1,32 @@
+import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
+import { Menu } from 'lucide-react'
+
+export default function NavigationBar() {
+    return (
+        <header>
+            <nav className="flex bg-reel-background justify-between">
+                <img src="/logo.png" alt="Reelboxd Logo" className="w-[150px]" />
+                {/* <ul className="flex">
+                    <li><a href="#">Sign In / Create Account</a></li>
+                    <li><a href="#">Films</a></li>
+                    <li><a href="#">Recommendations</a></li>
+                    <li><a href="#">Members</a></li>
+                </ul> */}
+                <Sheet>
+                    <SheetTrigger className="mr-4">
+                        <Menu size={32} className="text-white" />
+                    </SheetTrigger>
+                    <SheetContent className="bg-reel-background [&>button]:text-white">
+                        <ul className="flex flex-col gap-8 items-end mt-18 mr-6 text-lg">
+                            <li><a href="#" className="text-white">Sign In / Create Account</a></li>
+                            <li><a href="#" className="text-white">Films</a></li>
+                            <li><a href="#" className="text-white">Recommendations</a></li>
+                            <li><a href="#" className="text-white">Members</a></li>
+                        </ul>
+                    </SheetContent>
+                </Sheet>
+            </nav>
+            {/* <input className="border-black" type="text"></input> */}
+        </header>
+    )
+};
