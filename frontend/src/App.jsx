@@ -8,6 +8,7 @@ import HeroSection from './components/home-page/HeroSection'
 import FeaturedFilms from './components/home-page/FeaturedFilms'
 import ReelboxdFeatures from './components/home-page/ReelboxdFeatures'
 import SpotlightedMovie from './components/home-page/SpotlightedMovie'
+import JustReviewed from './components/home-page/JustReviewed'
 
 function App() {
 
@@ -18,6 +19,7 @@ function App() {
       <FeaturedFilms />
       <ReelboxdFeatures />
       <SpotlightedMovie />
+      <JustReviewed />
     </>
   )
 }
