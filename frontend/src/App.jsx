@@ -6,6 +6,7 @@ import './App.css'
 import NavigationBar from './components/home-page/NavigationBar'
 import HeroSection from './components/home-page/HeroSection'
 import FeaturedFilms from './components/home-page/FeaturedFilms'
+import ReelboxdFeatures from './components/home-page/ReelboxdFeatures'
 
 function App() {
 
@@ -14,6 +15,7 @@ function App() {
       <NavigationBar />
       <HeroSection />
       <FeaturedFilms />
+      <ReelboxdFeatures />
     </>
   )
 }

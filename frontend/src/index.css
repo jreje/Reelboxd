@@ -10,6 +10,9 @@
     --font-serif: "Source Serif 4", serif;
     --color-reel-background: #14181C;
     --color-reel-primary: #00AC1C;
+    --color-reel-secondary: #445566;
+    --color-reel-blue: #40BCF4;
+    --color-reel-orange: #FF8000;
     --color-background: var(--background);
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;

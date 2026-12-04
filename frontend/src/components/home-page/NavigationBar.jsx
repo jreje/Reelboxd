@@ -21,6 +21,7 @@ export default function NavigationBar() {
                             <X className="size-8!" />
                         </SheetClose>
                         <ul className="flex flex-col gap-8 items-end mt-18 mr-6 text-lg">
+                            <li><a href="#" className="text-white">Home</a></li>
                             <li><a href="#" className="text-white">Sign In / Create Account</a></li>
                             <li><a href="#" className="text-white">Films</a></li>
                             <li><a href="#" className="text-white">Recommendations</a></li>
