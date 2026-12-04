@@ -1,9 +1,9 @@
 const footerLinks = ["About", "Pro", "News", "Apps", "Podcast", "Year in Review", "Help", "Terms", "API", "Contact"];
 const socialLinks = ["Instagram", "Twitter", "Facebook", "TikTok", "YouTube"];
-
+// absolute bottom-0
 export default function FooterComponent() {
     return (
-        <footer className="bg-reel-second-gray mt-10 px-4 py-8 text-xs text-[#678] absolute bottom-0">
+        <footer className="bg-reel-second-gray mt-10 px-4 py-8 text-xs text-[#678] ">
             <div className="mx-auto flex max-w-5xl flex-col gap-5">
                 <nav aria-label="Footer">
                     <ul className="flex flex-wrap gap-x-4 gap-y-2">
