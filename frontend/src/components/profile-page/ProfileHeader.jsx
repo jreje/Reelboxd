@@ -20,6 +20,8 @@ export default function() {
         { label: "Following", value: 0}
     ]
 
+    const isSignedIn = false;
+
     return (
         <section className="flex flex-col gap-5 px-4 py-4 text-white lg:flex-row lg:items-center">
             <div className="flex min-w-0 items-center gap-3 sm:gap-4 md:gap-6">
@@ -32,13 +34,14 @@ export default function() {
                 <h1 className="min-w-0 truncate text-2xl font-bold sm:text-2xl md:text-3xl">Profile Username</h1>
 
                 <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => {}}
-                    className="shrink-0 py-2 px-3 bg-reel-secondary text-sm sm:text-base text-gray-300 rounded font-semibold font-sans"
+                type="button"
+                variant="secondary"
+                onClick={isSignedIn ? () => {} : () => {}}
+                className="shrink-0 py-2 px-3 bg-reel-secondary text-sm sm:text-base text-gray-300 rounded font-semibold font-sans"
                 >
-                    Edit Profile 
+                    {isSignedIn ? "EditProfile" : "Follow"}
                 </Button>
+
             </div>
 
             <div className="flex w-full flex items-center divide-x divide-white/15 md:ml-auto md:w-auto">
