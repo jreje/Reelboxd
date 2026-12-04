@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Button } from "./ui/button";
+import { Button } from "../ui/button";
 
 export default function HeroSection() {
 
@@ -38,7 +38,6 @@ export default function HeroSection() {
                 <span>Find your next film.</span>
                 <Button className="bg-reel-primary mx-8 py-6 text-lg font-semibold mt-4">Get started -- It's free!</Button>
             </div>
-
         </div>
 
     )

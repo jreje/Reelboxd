@@ -1,4 +1,4 @@
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from "./ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from "../ui/sheet";
 import { Menu, X } from 'lucide-react'
 
 export default function NavigationBar() {

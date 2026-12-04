@@ -3,8 +3,9 @@ import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
-import NavigationBar from './components/NavigationBar'
-import HeroSection from './components/HeroSection'
+import NavigationBar from './components/home-page/NavigationBar'
+import HeroSection from './components/home-page/HeroSection'
+import FeaturedFilms from './components/home-page/FeaturedFilms'
 
 function App() {
 
@@ -12,6 +13,7 @@ function App() {
     <>
       <NavigationBar />
       <HeroSection />
+      <FeaturedFilms />
     </>
   )
 }
