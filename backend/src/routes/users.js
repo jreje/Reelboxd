@@ -34,6 +34,18 @@ function findUserId(username) {
   return supabase.from('users').select('id').eq('username', username).maybeSingle()
 }
 
+async function findFollowTarget(req, res, next) {
+  try {
+    const { data: user, error } = await findUserId(req.params.username)
+    if (error) throw error
+    if (!user) return res.status(404).json({ error: 'User not found.' })
+    res.locals.followedUserId = user.id
+  } catch {
+    return res.status(500).json({ error: 'User data failed to load.' })
+  }
+  next()
+}
+
 async function fetchReviewMovie(movieId) {
   try {
     const movie = await fetchTmdb(`/movie/${movieId}`)
@@ -136,6 +148,55 @@ router.get('/:username', async (req, res) => {
 
 router.get('/:username/followers', listFollowProfiles('followed_id', 'follower_id'))
 router.get('/:username/following', listFollowProfiles('follower_id', 'followed_id'))
+
+router.route('/:username/follow')
+  .get((req, res, next) => {
+    res.set('Cache-Control', 'no-store')
+    if (req.headers.authorization === undefined) return res.json(false)
+    return auth(req, res, next)
+  }, findFollowTarget, async (_req, res) => {
+    try {
+      const { data: follow, error } = await supabase
+        .from('follows')
+        .select('follower_id')
+        .eq('follower_id', res.locals.user.id)
+        .eq('followed_id', res.locals.followedUserId)
+        .maybeSingle()
+
+      if (error) throw error
+      return res.json(Boolean(follow))
+    } catch (error) {
+      return res.status(500).json({ error: 'Follow status failed to load.' })
+    }
+  })
+  .put(auth, findFollowTarget, async (_req, res) => {
+    try {
+      const { error } = await supabase.from('follows').upsert({
+        follower_id: res.locals.user.id,
+        followed_id: res.locals.followedUserId,
+      }, { onConflict: 'follower_id,followed_id', ignoreDuplicates: true })
+
+      if (error) throw error
+      return res.status(204).end()
+    } catch (error) {
+      return res.status(500).json({ error: 'Follow failed.' })
+    }
+  })
+  .delete(auth, findFollowTarget, async (_req, res) => {
+    try {
+      const { error } = await supabase
+        .from('follows')
+        .delete()
+        .eq('follower_id', res.locals.user.id)
+        .eq('followed_id', res.locals.followedUserId)
+
+      if (error) throw error
+
+      return res.status(204).end()
+    } catch (error) {
+      return res.status(500).json({ error: 'Unfollow failed.' })
+    }
+  })
 
 router.get('/:username/reviews', async (req, res) => {
   const { page, limit, offset, error: paginationError } = parsePagination(req.query)
