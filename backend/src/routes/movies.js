@@ -38,24 +38,6 @@ router.get('/search/:movieName', async (req, res) => {
   }
 })
 
-router.get('/:movieId', async (req, res) => {
-  const { movieId } = req.params
-  if (!/^\d+$/.test(movieId) || Number(movieId) < 1 || Number(movieId) > 2_147_483_647) {
-    return res.status(400).json({ error: 'Movie ID must be a positive 32-bit integer.' })
-  }
-
-  try {
-    const movie = await fetchTmdb(`/movie/${movieId}`)
-    return res.json(movie)
-  } catch (error) {
-    if (error instanceof TmdbHttpError && error.status === 404) {
-      return res.status(404).json({ error: 'Movie not found.' })
-    }
-
-    return res.status(502).json({ error: 'Movie details are unavailable.' })
-  }
-})
-
 router.get('/random', async (req, res) => {
   try {
     const page = Math.floor(Math.random() * 20) + 1
@@ -88,6 +70,24 @@ router.get('/random', async (req, res) => {
     return res.status(502).json({
       error: 'Random movie is unavailable.',
     })
+  }
+})
+
+router.get('/:movieId', async (req, res) => {
+  const { movieId } = req.params
+  if (!/^\d+$/.test(movieId) || Number(movieId) < 1 || Number(movieId) > 2_147_483_647) {
+    return res.status(400).json({ error: 'Movie ID must be a positive 32-bit integer.' })
+  }
+
+  try {
+    const movie = await fetchTmdb(`/movie/${movieId}`)
+    return res.json(movie)
+  } catch (error) {
+    if (error instanceof TmdbHttpError && error.status === 404) {
+      return res.status(404).json({ error: 'Movie not found.' })
+    }
+
+    return res.status(502).json({ error: 'Movie details are unavailable.' })
   }
 })
 
