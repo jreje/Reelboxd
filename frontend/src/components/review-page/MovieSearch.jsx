@@ -34,7 +34,7 @@ function SearchResults({ url, page, onPageChange, onSelect }) {
     );
 }
 
-export default function MovieSearch({ onSelect, autoFocus = true }) {
+export default function MovieSearch({ onSelect, autoFocus = true, dropdown = false }) {
     const [query, setQuery] = useState("");
     const [search, setSearch] = useState({ term: "", page: 1 });
     const term = query.trim();
@@ -47,23 +47,31 @@ export default function MovieSearch({ onSelect, autoFocus = true }) {
     const url = `/api/movies/search/${encodeURIComponent(search.term)}?page=${search.page}`;
 
     return (
-        <div className="flex flex-col gap-3">
+        <div className={dropdown ? "group relative" : "flex flex-col gap-3"}>
             <Input
                 autoFocus={autoFocus}
                 aria-label="Search for a film"
                 placeholder="Search for a film..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                    if (dropdown && e.key === "Escape") e.currentTarget.blur();
+                }}
                 className="w-full rounded-sm border border-reel-secondary bg-reel-background px-3 py-2 text-base text-white placeholder:text-reel-secondary focus:outline-none focus:border-[#9ab]"
             />
             {term && search.term === term && (
-                <SearchResults
-                    key={url}
-                    url={url}
-                    page={search.page}
-                    onPageChange={(page) => setSearch({ term, page })}
-                    onSelect={onSelect}
-                />
+                <div
+                    onMouseDown={dropdown ? (e) => e.preventDefault() : undefined}
+                    className={dropdown ? "absolute inset-x-0 top-full z-50 mt-1 hidden flex-col gap-3 rounded-sm border border-reel-secondary bg-reel-second-gray p-3 shadow-xl shadow-black/50 group-focus-within:flex" : "flex flex-col gap-3"}
+                >
+                    <SearchResults
+                        key={url}
+                        url={url}
+                        page={search.page}
+                        onPageChange={(page) => setSearch({ term, page })}
+                        onSelect={onSelect}
+                    />
+                </div>
             )}
         </div>
     );
