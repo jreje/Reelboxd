@@ -1,18 +1,23 @@
+import { useApi } from "../../lib/useApi"
+
 export default function FilmDNACounterComponent() {
+    const { data, error } = useApi("/api/recommendations/stats")
+
+    const stats = [
+        { label: "Films watched", value: data?.filmsWatched },
+        { label: "Reviews", value: data?.reviews },
+        { label: "Avg. rating", value: data?.averageRating?.toFixed(1) }
+    ]
+
     return (
         <div className="flex flex-col gap-12 my-8 border-b-1 border-second-gray pb-6">
-            <div className="flex flex-col text-center text-white">
-                <span className="text-2xl">128</span>
-                <span className="text-reel-second-gray">Films watched</span>
-            </div>
-            <div className="flex flex-col text-center text-white">
-                <span className="text-2xl">46</span>
-                <span className="text-reel-second-gray">Reviews</span>
-            </div>
-            <div className="flex flex-col text-center text-white">
-                <span className="text-2xl">3.8</span>
-                <span className="text-reel-second-gray">Avg. rating</span>
-            </div>
+            {error && <p role="alert" className="text-center text-sm text-reel-orange">{error}</p>}
+            {stats.map(({ label, value }) => (
+                <div key={label} className="flex flex-col text-center text-white">
+                    <span className="text-2xl">{value ?? "–"}</span>
+                    <span className="text-reel-second-gray">{label}</span>
+                </div>
+            ))}
         </div>
     )
 }

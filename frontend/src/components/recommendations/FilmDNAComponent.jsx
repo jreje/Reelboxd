@@ -2,7 +2,7 @@ import { Fingerprint } from "lucide-react"
 import FilmDNACounterComponent from "./FilmDNACounterComponent"
 import TasteProfileComponent from "./TasteProfileComponent"
 
-export default function FilmDNAComponent() {
+export default function FilmDNAComponent({ tasteProfile }) {
     return (
         <div className="bg-reel-secondary p-4 rounded-lg mx-4 mt-6 ">
             <div className="text-white flex justify-between items-center">
@@ -10,7 +10,7 @@ export default function FilmDNAComponent() {
                 <Fingerprint size={24} />
             </div>
             <FilmDNACounterComponent />
-            <TasteProfileComponent />
+            <TasteProfileComponent tasteProfile={tasteProfile} />
         </div>
     )
 }
