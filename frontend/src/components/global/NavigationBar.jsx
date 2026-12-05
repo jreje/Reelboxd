@@ -55,7 +55,7 @@ export default function NavigationBar() {
                                 <li><a href="#" className="text-white">Films</a></li>
                                 <li><NavLink to="/recommendations" onClick={closeMenu} className={linkClass}>Recommendations</NavLink></li>
                                 <li><NavLink to="/profile" onClick={closeMenu} className={linkClass}>Profile</NavLink></li>
-                                <li><a href="#" className="text-white">Members</a></li>
+                                <li><NavLink to="/members" onClick={closeMenu} className={linkClass}>Members</NavLink></li>
                             </ul>
                         </SheetContent>
                     </Sheet>
