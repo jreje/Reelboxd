@@ -9,6 +9,7 @@ import SignInPage from './components/signin/SignInPage'
 import SignUpPage from './components/signin/SignUpPage'
 import MembersPage from './components/members-page/MembersPage'
 import MemberProfilePage from './components/members-page/MemberProfilePage'
+import MemberReviewsPage from './components/members-page/MemberReviewsPage'
 
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/members" element={<MembersPage />} />
         <Route path="/members/:username" element={<MemberProfilePage />} />
+        <Route path="/members/:username/reviews" element={<MemberReviewsPage />} />
         <Route path="/signin" element={<SignInPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
