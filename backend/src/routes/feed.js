@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { getAvatarUrls } from '../avatars.js'
+import { parsePagination } from '../pagination.js'
 import { fetchReviewMovie, optionalReviewAuth } from '../review-list.js'
 import { supabase } from '../supabase.js'
 
@@ -7,6 +8,7 @@ const router = Router()
 const PAGE_SIZE = 10
 const RECENT_FILMS = 8
 const BATCH_SIZE = 1000
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 async function loadFollowedIds(userId) {
   const { data, error } = await supabase
@@ -71,6 +73,47 @@ async function loadMovies(movieIds) {
   ))
 }
 
+async function buildPosts(rows, viewerId, followedIds) {
+  const reviewIds = rows.map((row) => row.id)
+
+  const [authors, movies, likedIds, likeCounts] = await Promise.all([
+    loadAuthors([...new Set(rows.map((row) => row.user_id))]),
+    loadMovies([...new Set(rows.map((row) => row.movie_id))]),
+    loadLikedIds(viewerId, reviewIds),
+    Promise.all(reviewIds.map(countLikes)),
+  ])
+
+  const followed = new Set(followedIds)
+  const posts = rows.map((row, index) => ({
+    id: row.id,
+    movie: movies.get(row.movie_id) ?? null,
+    author: authors.has(row.user_id)
+      ? { ...authors.get(row.user_id), followed: followed.has(row.user_id), isSelf: row.user_id === viewerId }
+      : null,
+    score: row.score,
+    review: row.review,
+    createdAt: row.created_at,
+    liked: likedIds.has(row.id),
+    likeCount: likeCounts[index],
+  }))
+
+  return posts.filter((post) => post.author)
+}
+
+async function loadPopularRows() {
+  const { data, error } = await supabase
+    .from('reviews')
+    .select('id, user_id, movie_id, score, review, created_at, likes(count)')
+    .gte('created_at', new Date(Date.now() - WEEK_MS).toISOString())
+    .order('id', { ascending: false })
+    .limit(BATCH_SIZE)
+
+  if (error) throw error
+
+  const likeTotal = (row) => row.likes[0]?.count ?? 0
+  return data.sort((a, b) => likeTotal(b) - likeTotal(a) || b.id - a.id)
+}
+
 async function loadReviewedMovieIds() {
   const movieIds = new Set()
 
@@ -100,6 +143,28 @@ router.get('/recent', async (_req, res) => {
   } catch (error) {
     console.error(error)
     return res.status(500).json({ error: 'Recent reviews failed to load.' })
+  }
+})
+
+router.get('/popular', optionalReviewAuth, async (req, res) => {
+  const { page, limit, offset, error: paginationError } = parsePagination(req.query)
+  if (paginationError) return res.status(400).json({ error: paginationError })
+
+  const viewerId = res.locals.user?.id
+
+  try {
+    const [rows, followedIds] = await Promise.all([
+      loadPopularRows(),
+      viewerId ? loadFollowedIds(viewerId) : [],
+    ])
+
+    return res.json({
+      reviews: await buildPosts(rows.slice(offset, offset + limit), viewerId, followedIds),
+      nextCursor: rows.length > offset + limit ? page + 1 : null,
+    })
+  } catch (error) {
+    console.error(error)
+    return res.status(500).json({ error: 'Popular reviews failed to load.' })
   }
 })
 
@@ -154,31 +219,9 @@ router.get('/', optionalReviewAuth, async (req, res) => {
     if (error) throw error
 
     const pageRows = rows.slice(0, PAGE_SIZE)
-    const reviewIds = pageRows.map((row) => row.id)
-
-    const [authors, movies, likedIds, likeCounts] = await Promise.all([
-      loadAuthors([...new Set(pageRows.map((row) => row.user_id))]),
-      loadMovies([...new Set(pageRows.map((row) => row.movie_id))]),
-      loadLikedIds(viewerId, reviewIds),
-      Promise.all(reviewIds.map(countLikes)),
-    ])
-
-    const followed = new Set(followedIds)
-    const reviews = pageRows.map((row, index) => ({
-      id: row.id,
-      movie: movies.get(row.movie_id) ?? null,
-      author: authors.has(row.user_id)
-        ? { ...authors.get(row.user_id), followed: followed.has(row.user_id), isSelf: row.user_id === viewerId }
-        : null,
-      score: row.score,
-      review: row.review,
-      createdAt: row.created_at,
-      liked: likedIds.has(row.id),
-      likeCount: likeCounts[index],
-    }))
 
     return res.json({
-      reviews: reviews.filter((review) => review.author),
+      reviews: await buildPosts(pageRows, viewerId, followedIds),
       nextCursor: rows.length > PAGE_SIZE ? pageRows.at(-1).id : null,
     })
   } catch (error) {
