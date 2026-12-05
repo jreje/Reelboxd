@@ -21,11 +21,11 @@ export default function NavigationBar() {
         closeMenu();
         navigate("/");
     }
-    const linkClass = ({ isActive }) => isActive ? "text-reel-primary" : "text-white";
+    const linkClass = ({ isActive }) => isActive ? "text-reel-primary" : "text-white transition-colors hover:text-reel-primary";
 
     return (
         <header>
-            <nav className="flex bg-reel-background justify-between">
+            <nav className="mx-auto flex w-full max-w-5xl bg-reel-background justify-between md:px-2">
                 <Link to="/">
                     <img src="/logo.png" alt="Reelboxd Logo" className="w-[150px]" />
                 </Link>
@@ -35,10 +35,20 @@ export default function NavigationBar() {
                     <li><a href="#">Recommendations</a></li>
                     <li><a href="#">Members</a></li>
                 </ul> */}
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-4 md:pr-4 lg:gap-8">
+                    <ul className="hidden items-center gap-4 text-sm font-semibold uppercase md:flex lg:gap-8">
+                        <li><NavLink to="/recommendations" className={linkClass}>Recommendations</NavLink></li>
+                        <li><NavLink to="/members" className={linkClass}>Members</NavLink></li>
+                        <li><NavLink to="/profile" className={linkClass}>Profile</NavLink></li>
+                        <li>
+                            {session
+                                ? <button type="button" onClick={signOut} className="cursor-pointer uppercase text-white transition-colors hover:text-reel-primary">Sign Out</button>
+                                : <NavLink to="/signin" className={linkClass}>Sign In</NavLink>}
+                        </li>
+                    </ul>
                     <ReviewModal />
                     <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-                        <SheetTrigger className="mr-4">
+                        <SheetTrigger aria-label="Open menu" className="mr-4 md:hidden">
                             <Menu size={32} className="text-white" />
                         </SheetTrigger>
                         <SheetContent showCloseButton={false} className="bg-reel-background [&>button]:text-white [&>button>svg]:size-24">
@@ -49,10 +59,10 @@ export default function NavigationBar() {
                                 <li><NavLink to="/" onClick={closeMenu} className={linkClass}>Home</NavLink></li>
                                 <li>
                                     {session
-                                        ? <button type="button" onClick={signOut} className="cursor-pointer text-white">Sign Out</button>
+                                        ? <button type="button" onClick={signOut} className="cursor-pointer text-white transition-colors hover:text-reel-primary">Sign Out</button>
                                         : <NavLink to="/signin" onClick={closeMenu} className={linkClass}>Sign In / Create Account</NavLink>}
                                 </li>
-                                <li><a href="#" className="text-white">Films</a></li>
+                                <li><a href="#" className="text-white transition-colors hover:text-reel-primary">Films</a></li>
                                 <li><NavLink to="/recommendations" onClick={closeMenu} className={linkClass}>Recommendations</NavLink></li>
                                 <li><NavLink to="/profile" onClick={closeMenu} className={linkClass}>Profile</NavLink></li>
                                 <li><NavLink to="/members" onClick={closeMenu} className={linkClass}>Members</NavLink></li>

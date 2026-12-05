@@ -18,7 +18,7 @@ export default function RecentReviews({ user }) {
                 {reviews?.map(({ id, movie, score, review }) => (
                     <article key={id} className="flex items-start gap-3 py-4">
                         <img
-                            className="w-16 shrink-0 aspect-[2/3] object-cover rounded-sm border border-reel-secondary"
+                            className="w-16 md:w-24 shrink-0 aspect-[2/3] object-cover rounded-sm border border-reel-secondary"
                             src={movie?.posterPath ? `https://image.tmdb.org/t/p/w185${movie.posterPath}` : "https://placehold.co/150x230"}
                             alt={movie ? `${movie.title} poster` : ""}
                         />

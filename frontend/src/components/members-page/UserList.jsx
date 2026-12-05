@@ -34,9 +34,9 @@ export default function UserList({ url, emptyText }) {
 
     return (
         <div>
-            <ul className="flex flex-col divide-y divide-reel-second-gray">
+            <ul className="grid grid-cols-1 md:grid-cols-2 md:gap-x-8">
                 {users.map((user) => (
-                    <li key={user.username}>
+                    <li key={user.username} className="min-w-0 border-b border-reel-second-gray">
                         <Link to={`/members/${encodeURIComponent(user.username)}`} className="group flex items-center gap-3 py-3">
                             <img src={user.avatarUrl ?? DEFAULT_AVATAR} alt="" className="size-10 shrink-0 rounded-full border border-reel-secondary object-cover" />
                             <div className="min-w-0">

@@ -11,7 +11,7 @@ export default function AuthLayout({ label, title, onSubmit, submitText, isSubmi
     }
 
     return (
-        <main className="mx-auto max-w-sm px-4 pt-10 pb-10">
+        <main className="mx-auto w-full max-w-sm px-4 pt-10 pb-10 md:max-w-md md:pt-16 lg:max-w-lg">
             <h1 className="text-center font-serif text-2xl font-bold text-white">{title}</h1>
             <section className="mt-8">
                 <span className="uppercase text-reel-secondary">{label}</span>

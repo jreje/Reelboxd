@@ -13,9 +13,9 @@
 import { DEFAULT_AVATAR } from "../../lib/avatar";
 import EditProfileModal from "./EditProfileModal";
 
-export default function ProfileHeader({ user, followerCount, followingCount, onProfileSaved }) {
+export default function ProfileHeader({ user, reviewCount, followerCount, followingCount, onProfileSaved }) {
     const stats = [
-        { label: "Films", value: "–" },
+        { label: "Reviews", value: reviewCount },
         { label: "Followers", value: followerCount },
         { label: "Following", value: followingCount }
     ]

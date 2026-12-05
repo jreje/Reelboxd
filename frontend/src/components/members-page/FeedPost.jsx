@@ -63,7 +63,7 @@ export default function FeedPost({ post, showFollow, isLiking, isFollowing, onTo
                     <img
                         src={posterUrl(movie?.posterPath, "w185")}
                         alt={movie ? `${movie.title} poster` : ""}
-                        className="w-16 shrink-0 aspect-[2/3] rounded-sm border border-reel-secondary object-cover sm:w-20"
+                        className="w-16 shrink-0 aspect-[2/3] rounded-sm border border-reel-secondary object-cover sm:w-20 md:w-28"
                     />
                     <div className="flex min-w-0 flex-col gap-2">
                         <h2 className="font-serif text-lg leading-tight font-bold text-white">

@@ -9,10 +9,10 @@ function SignedInRecommendations() {
     const [tasteProfile, setTasteProfile] = useState(null);
 
     return (
-        <>
+        <div className="mx-auto w-full max-w-5xl text-left md:max-w-2xl lg:grid lg:max-w-5xl lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-4 lg:px-2">
             <FilmDNAComponent tasteProfile={tasteProfile} />
             <AIRecommendations onTasteProfile={setTasteProfile} />
-        </>
+        </div>
     );
 }
 

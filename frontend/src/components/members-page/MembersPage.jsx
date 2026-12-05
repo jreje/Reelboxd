@@ -15,7 +15,7 @@ export default function MembersPage() {
     const needsSignIn = filter === "following" && session === null;
 
     return (
-        <main className="mx-auto min-h-[60dvh] w-full max-w-2xl px-4 py-6 text-left">
+        <main className="mx-auto min-h-[60dvh] w-full max-w-2xl px-4 py-6 text-left md:px-6 md:py-10 lg:max-w-3xl">
             <h1 className="font-serif text-2xl font-bold text-white md:text-3xl">Members</h1>
             <p className="mt-1 text-sm text-[#9ab]">See what other people are watching.</p>
 

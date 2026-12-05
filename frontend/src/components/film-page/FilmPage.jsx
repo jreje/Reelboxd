@@ -44,17 +44,17 @@ function FilmDetails({ movie }) {
     return (
         <>
             {movie.backdrop_path && (
-                <div className="relative">
-                    <img className="h-56 w-full object-cover md:h-80" src={`https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`} alt="" />
+                <div className="relative mx-auto max-w-6xl">
+                    <img className="h-56 w-full object-cover md:h-80 lg:h-112" src={`https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`} alt="" />
                     <div className="absolute inset-0 bg-linear-to-t from-reel-background via-transparent to-transparent" />
                 </div>
             )}
 
-            <section className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-4">
+            <section className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-4 md:max-w-3xl md:gap-6 md:px-6 lg:max-w-4xl">
                 <div className="flex gap-4">
-                    <img className="w-28 shrink-0 self-start aspect-[2/3] rounded-sm border border-reel-secondary object-cover sm:w-40" src={posterUrl(movie.poster_path)} alt={`${movie.title} poster`} />
+                    <img className="w-28 shrink-0 self-start aspect-[2/3] rounded-sm border border-reel-secondary object-cover sm:w-40 md:w-52" src={posterUrl(movie.poster_path)} alt={`${movie.title} poster`} />
                     <div className="flex min-w-0 flex-col gap-2">
-                        <h1 className="font-serif text-2xl font-bold break-words text-white md:text-3xl">{movie.title}</h1>
+                        <h1 className="font-serif text-2xl font-bold break-words text-white md:text-3xl lg:text-4xl">{movie.title}</h1>
                         {facts && <p className="text-sm text-[#9ab]">{facts}</p>}
                         {directors && <p className="text-sm text-[#9ab]">Directed by <span className="font-semibold text-white">{directors}</span></p>}
                         {movie.vote_count > 0 && <p className="text-sm text-[#9ab]"><span className="text-reel-primary">★ {(movie.vote_average / 2).toFixed(1)}</span> out of 5 on TMDB</p>}
@@ -94,7 +94,7 @@ function Film({ movieId, session }) {
     return (
         <main className="min-h-[60dvh] pb-6 text-left">
             <FilmDetails movie={movie} />
-            <section className="mx-auto mt-8 w-full max-w-2xl px-4">
+            <section className="mx-auto mt-8 w-full max-w-2xl px-4 md:max-w-3xl md:px-6 lg:max-w-4xl">
                 <h2 className="border-b border-reel-secondary pb-1 text-sm text-reel-secondary uppercase">Reviews from members</h2>
                 {session !== undefined && (
                     <ReviewFeed

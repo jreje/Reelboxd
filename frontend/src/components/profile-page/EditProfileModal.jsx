@@ -135,7 +135,7 @@ export default function EditProfileModal({ user, onSaved }) {
             </Dialog.Trigger>
             <Dialog.Portal>
                 <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/70" />
-                <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-sm border border-reel-secondary bg-reel-second-gray p-4">
+                <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-sm md:max-w-md md:p-6 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-sm border border-reel-secondary bg-reel-second-gray p-4">
                     <div className="flex items-center justify-between border-b border-reel-secondary pb-2">
                         <Dialog.Title className="font-serif text-xl font-bold text-white">Edit Profile</Dialog.Title>
                         <Dialog.Close aria-label="Close" className="cursor-pointer text-[#9ab] hover:text-white">

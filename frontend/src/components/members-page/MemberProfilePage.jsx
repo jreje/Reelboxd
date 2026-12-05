@@ -65,7 +65,7 @@ function MemberProfile({ username, isSignedIn }) {
     ];
 
     return (
-        <main className="mx-auto min-h-[60dvh] w-full max-w-2xl px-4 py-6 text-left">
+        <main className="mx-auto min-h-[60dvh] w-full max-w-2xl px-4 py-6 text-left md:px-6 md:py-10 lg:max-w-3xl">
             <Link to="/members" className="text-sm text-[#9ab] hover:text-white">← Members</Link>
 
             <div className="mt-4 flex flex-wrap items-center gap-4">

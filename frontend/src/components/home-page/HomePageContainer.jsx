@@ -8,12 +8,16 @@ import PopularReviews from './PopularReviews'
 export default function HomePageContainer() {
     return (
         <>
-            <HeroSection />
-            <FeaturedFilms />
-            <ReelboxdFeatures />
-            <SpotlightedMovie />
-            <JustReviewed />
-            <PopularReviews />
+            <div className="mx-auto w-full max-w-6xl">
+                <HeroSection />
+            </div>
+            <div className="mx-auto w-full max-w-5xl md:px-2">
+                <FeaturedFilms />
+                <ReelboxdFeatures />
+                <SpotlightedMovie />
+                <JustReviewed />
+                <PopularReviews />
+            </div>
         </>
     )
 }

@@ -19,7 +19,7 @@ export default function RecommendationResults({ recommendations, reviewCount }) 
             <div className="flex flex-col divide-y divide-reel-second-gray border-b border-reel-second-gray">
                 {recommendations.map((movie) => (
                     <article key={movie.id} className="flex items-start gap-3 py-6">
-                        <img className="w-25 shrink-0 aspect-[2/3] object-cover rounded-lg border border-reel-second-gray" src={posterUrl(movie.posterPath)} alt={`${movie.title} poster`} />
+                        <img className="w-25 md:w-32 shrink-0 aspect-[2/3] object-cover rounded-lg border border-reel-second-gray" src={posterUrl(movie.posterPath)} alt={`${movie.title} poster`} />
                         <div className="flex min-w-0 flex-1 flex-col gap-1">
                             <a href={`https://www.themoviedb.org/movie/${movie.id}`} target="_blank" rel="noreferrer" className="text-white font-semibold underline decoration-dotted decoration-gray-500 underline-offset-4">{movie.title}</a>
                             <span className="text-sm text-gray-300">
