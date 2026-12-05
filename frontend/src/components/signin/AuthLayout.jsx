@@ -4,7 +4,7 @@ import { Button } from '../ui/button';
 
 const inputClasses = "w-full rounded-sm border border-reel-secondary bg-reel-background px-3 py-2 text-base text-white placeholder:text-reel-secondary focus:outline-none focus:border-[#9ab]";
 
-export default function AuthLayout({ label, title, onSubmit, submitText, footer, children }) {
+export default function AuthLayout({ label, title, onSubmit, submitText, isSubmitting, error, footer, children }) {
     const handleSubmit = (e) => {
         e.preventDefault();
         onSubmit();
@@ -18,7 +18,10 @@ export default function AuthLayout({ label, title, onSubmit, submitText, footer,
                 <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-4 border-t border-reel-secondary">
                     <div className="flex flex-col gap-4 bg-reel-second-gray p-4 mt-4">
                         {children}
-                        <Button type="submit" className="w-full bg-reel-primary py-6 text-lg font-semibold text-white">{submitText}</Button>
+                        {error && (
+                            <p role="alert" className="rounded-sm border border-reel-orange bg-reel-orange/10 px-3 py-2 text-sm text-reel-orange">{error}</p>
+                        )}
+                        <Button type="submit" disabled={isSubmitting} className="w-full bg-reel-primary py-6 text-lg font-semibold text-white">{submitText}</Button>
                     </div>
                 </form>
                 <p className="mt-6 text-center text-[#9ab]">{footer}</p>

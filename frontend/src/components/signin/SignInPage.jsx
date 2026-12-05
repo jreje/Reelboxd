@@ -1,5 +1,3 @@
-'use client';
-
 import AuthLayout, { AuthField, PasswordField } from './AuthLayout';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -8,22 +6,28 @@ import { supabase } from '../../../supabase.js';
 export default function SignInPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
     const navigate = useNavigate();
 
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
     const logIn = async () => {
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email: email,
-            password: password
-        });
+        setError("");
+        setIsSubmitting(true);
 
-        if (error) {
-            window.alert("Sign in error: " + error.message);
-            return;
+        try {
+            const { error } = await supabase.auth.signInWithPassword({
+                email: email.trim(),
+                password
+            });
+            if (error) throw error;
+
+            navigate("/", { replace: true });
+        } catch (error) {
+            setError(error.message);
+        } finally {
+            setIsSubmitting(false);
         }
-
-        navigate("/", { replace: true });
-
-        // This should be about it for logging in I think.
     }
 
     return (
@@ -31,7 +35,9 @@ export default function SignInPage() {
             label="Sign in"
             title="Welcome back."
             onSubmit={logIn}
-            submitText="Log In"
+            error={error}
+            submitText={isSubmitting ? "Logging in..." : "Log In"}
+            isSubmitting={isSubmitting}
             footer={<>New to Reelboxd? <Link to="/signup" className="text-white underline">Create an account</Link></>}
         >
             <AuthField label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} />

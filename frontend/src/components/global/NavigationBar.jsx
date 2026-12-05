@@ -1,11 +1,25 @@
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "../ui/sheet";
 import { Menu, X } from 'lucide-react'
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
+import { useSession } from "../../lib/useSession";
+import { supabase } from "../../../supabase.js";
 
 export default function NavigationBar() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const closeMenu = () => setIsMenuOpen(false);
+    const session = useSession();
+    const navigate = useNavigate();
+
+    const signOut = async () => {
+        const { error } = await supabase.auth.signOut({ scope: "local" });
+        if (error) {
+            console.error(error);
+            return;
+        }
+        closeMenu();
+        navigate("/");
+    }
     const linkClass = ({ isActive }) => isActive ? "text-reel-primary" : "text-white";
 
     return (
@@ -30,7 +44,11 @@ export default function NavigationBar() {
                         </SheetClose>
                         <ul className="flex flex-col gap-8 items-end mt-18 mr-6 text-lg">
                             <li><NavLink to="/" onClick={closeMenu} className={linkClass}>Home</NavLink></li>
-                            <li><NavLink to="/signin" onClick={closeMenu} className={linkClass}>Sign In / Create Account</NavLink></li>
+                            <li>
+                                {session
+                                    ? <button type="button" onClick={signOut} className="cursor-pointer text-white">Sign Out</button>
+                                    : <NavLink to="/signin" onClick={closeMenu} className={linkClass}>Sign In / Create Account</NavLink>}
+                            </li>
                             <li><a href="#" className="text-white">Films</a></li>
                             <li><NavLink to="/recommendations" onClick={closeMenu} className={linkClass}>Recommendations</NavLink></li>
                             <li><NavLink to="/profile" onClick={closeMenu} className={linkClass}>Profile</NavLink></li>

@@ -3,6 +3,7 @@ import express from 'express'
 import moviesRouter from './routes/movies.js'
 import usersRouter from './routes/users.js'
 import reviewsRouter from './routes/reviews.js'
+import auth from './middleware/auth.js'
 
 const app = express()
 const port = Number(process.env.PORT ?? 3000)
@@ -20,7 +21,7 @@ app.get('/health', (_request, response) => {
 
 app.use('/api/movies', moviesRouter)
 app.use('/api/users', usersRouter)
-app.use('/api/reviews', reviewsRouter)
+app.use('/api/reviews', auth, reviewsRouter)
 
 // 404 for all other requests.
 app.use((_req, res) => {
