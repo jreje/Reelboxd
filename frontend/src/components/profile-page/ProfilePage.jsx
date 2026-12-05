@@ -26,7 +26,7 @@ function SignedInProfile() {
             <ProfileHeader user={user} followerCount={followerCount} followingCount={followingCount} onProfileSaved={setSavedUser} />
             <main className="flex flex-row">
                 <section className="flex-1">
-                    <FavoriteFilms/>
+                    <FavoriteFilms username={user.username} />
                     <RecentReviews user={user} />
                     <Following username={user.username} count={followingCount} />
                 </section>
