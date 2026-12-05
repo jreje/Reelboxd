@@ -37,6 +37,7 @@ export default function NavigationBar() {
                 </ul> */}
                 <div className="flex items-center gap-4 md:pr-4 lg:gap-8">
                     <ul className="hidden items-center gap-4 text-sm font-semibold uppercase md:flex lg:gap-8">
+                        <li><NavLink to="/films" className={linkClass}>Films</NavLink></li>
                         <li><NavLink to="/recommendations" className={linkClass}>Recommendations</NavLink></li>
                         <li><NavLink to="/members" className={linkClass}>Members</NavLink></li>
                         <li><NavLink to="/profile" className={linkClass}>Profile</NavLink></li>
@@ -62,7 +63,7 @@ export default function NavigationBar() {
                                         ? <button type="button" onClick={signOut} className="cursor-pointer text-white transition-colors hover:text-reel-primary">Sign Out</button>
                                         : <NavLink to="/signin" onClick={closeMenu} className={linkClass}>Sign In / Create Account</NavLink>}
                                 </li>
-                                <li><a href="#" className="text-white transition-colors hover:text-reel-primary">Films</a></li>
+                                <li><NavLink to="/films" className="text-white">Films</NavLink></li>
                                 <li><NavLink to="/recommendations" onClick={closeMenu} className={linkClass}>Recommendations</NavLink></li>
                                 <li><NavLink to="/profile" onClick={closeMenu} className={linkClass}>Profile</NavLink></li>
                                 <li><NavLink to="/members" onClick={closeMenu} className={linkClass}>Members</NavLink></li>
