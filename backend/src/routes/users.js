@@ -1,4 +1,5 @@
-import { Router } from 'express'
+import express, { Router } from 'express'
+import { detectImageType, getAvatarUrl, getAvatarUrls, MAX_AVATAR_BYTES, uploadAvatar } from '../avatars.js'
 import auth from '../middleware/auth.js'
 import { supabase } from '../supabase.js'
 import { fetchTmdb, TmdbHttpError } from '../tmdb.js'
@@ -6,8 +7,9 @@ import { fetchTmdb, TmdbHttpError } from '../tmdb.js'
 const router = Router()
 const publicProfileColumns = 'username, display_name, created_at'
 
-function publicProfile(user) {
+function publicProfile(user, avatarUrl) {
   return {
+    avatarUrl,
     username: user.username,
     displayName: user.display_name,
     createdAt: user.created_at,
@@ -41,7 +43,7 @@ async function sendProfile(res, column, value) {
     if (error) throw error
 
     return res.json({
-      user: publicProfile(user),
+      user: publicProfile(user, await getAvatarUrl(user.id)),
       followingCount: followedResult.count ?? 0,
       followerCount: followersResult.count ?? 0,
     })
@@ -109,15 +111,18 @@ function listFollowProfiles(ownerColumn, profileColumn) {
       // Supabase ranges include both endpoints. The extra row indicates another page.
       const { data: follows, error: followsError } = await supabase
         .from('follows')
-        .select(`profile:users!${profileColumn}!inner(${publicProfileColumns})`)
+        .select(`profile:users!${profileColumn}!inner(id, ${publicProfileColumns})`)
         .eq(ownerColumn, user.id)
         .order(profileColumn)
         .range(offset, offset + limit)
 
       if (followsError) throw followsError
 
+      const pageFollows = follows.slice(0, limit)
+      const avatarUrls = await getAvatarUrls(pageFollows.map(({ profile }) => profile.id))
+
       return res.json({
-        users: follows.slice(0, limit).map(({ profile }) => publicProfile(profile)),
+        users: pageFollows.map(({ profile }) => publicProfile(profile, avatarUrls.get(profile.id) ?? null)),
         page,
         hasMore: follows.length > limit,
       })
@@ -194,8 +199,35 @@ router.patch('/me', auth, async (req, res) => {
     if (error?.code === '23505') return res.status(409).json({ error: 'That username is taken.' })
     if (error) throw error
 
-    return res.json({ user: publicProfile(user) })
+    return res.json({ user: publicProfile(user, await getAvatarUrl(res.locals.user.id)) })
   } catch { return res.status(500).json({ error: 'Profile failed to update.' }) }
+})
+
+const parseAvatar = express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: MAX_AVATAR_BYTES })
+
+function readAvatar(req, res, next) {
+  parseAvatar(req, res, (error) => {
+    if (!error) return next()
+    if (error.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'Profile pictures must be 5 MB or smaller.' })
+    }
+    return res.status(400).json({ error: 'The image could not be read.' })
+  })
+}
+
+router.put('/me/avatar', auth, readAvatar, async (req, res) => {
+  const contentType = Buffer.isBuffer(req.body) ? detectImageType(req.body) : null
+  if (!contentType) {
+    return res.status(415).json({ error: 'Profile pictures must be a JPEG, PNG, or WebP image.' })
+  }
+
+  try {
+    await uploadAvatar(res.locals.user.id, req.body, contentType)
+    return res.json({ avatarUrl: await getAvatarUrl(res.locals.user.id) })
+  } catch (error) {
+    console.error(error)
+    return res.status(500).json({ error: 'Profile picture failed to upload.' })
+  }
 })
 
 router.get('/:username', (req, res) => sendProfile(res, 'username', String(req.params.username)))
