@@ -1,15 +1,16 @@
+import { Link } from "react-router";
 import { DEFAULT_AVATAR } from "../../lib/avatar";
 import { useApi } from "../../lib/useApi";
 
 export default function RecentReviews({ user }) {
     const { data, error } = useApi(`/api/users/${encodeURIComponent(user.username)}/reviews`);
-    const reviews = data?.reviews.slice(0, 2);
+    const reviews = data?.reviews.slice(0, 3);
 
     return (
         <section className="text-reel-secondary mx-4 mt-10">
             <div className="flex justify-between">
                 <span className="uppercase">Recent Reviews</span>
-                <a href="#" className="text-sm self-center uppercase">More</a>
+                <Link to={`/members/${encodeURIComponent(user.username)}/reviews`} className="text-sm self-center uppercase hover:text-white">More</Link>
             </div>
             <div className="flex flex-col divide-y divide-reel-second-gray border-t border-reel-secondary mt-2">
                 {!reviews && <p className="py-4 text-[#9ab]">{error ?? "Loading reviews..."}</p>}

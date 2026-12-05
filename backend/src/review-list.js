@@ -8,7 +8,7 @@ export function optionalReviewAuth(req, res, next) {
   return auth(req, res, next)
 }
 
-async function fetchReviewMovie(movieId) {
+export async function fetchReviewMovie(movieId) {
   try {
     const movie = await fetchTmdb(`/movie/${movieId}`)
     return {
