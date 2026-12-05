@@ -1,8 +1,9 @@
 import express, { Router } from 'express'
 import { detectImageType, getAvatarUrl, getAvatarUrls, MAX_AVATAR_BYTES, uploadAvatar } from '../avatars.js'
 import auth from '../middleware/auth.js'
+import { parsePagination } from '../pagination.js'
+import { optionalReviewAuth, sendReviewPage } from '../review-list.js'
 import { supabase } from '../supabase.js'
-import { fetchTmdb, TmdbHttpError } from '../tmdb.js'
 
 const router = Router()
 const publicProfileColumns = 'username, display_name, created_at'
@@ -50,22 +51,6 @@ async function sendProfile(res, column, value) {
   } catch (error) { return res.status(500).json({ error: 'User data failed to load.' })}
 }
 
-function parsePagination(query) {
-  const { page: pageParam = '1' } = query
-  if (typeof pageParam !== 'string' || !/^\d+$/.test(pageParam)) {
-    return { error: 'page must be a positive integer.' }
-  }
-
-  const page = Number(pageParam)
-  const limit = 10
-  const offset = (page - 1) * limit
-  if (page < 1 || !Number.isSafeInteger(offset + limit)) {
-    return { error: 'page is out of range.' }
-  }
-
-  return { page, limit, offset }
-}
-
 function findUserId(username) {
   return supabase.from('users').select('id').eq('username', username).maybeSingle()
 }
@@ -80,21 +65,6 @@ async function findFollowTarget(req, res, next) {
     return res.status(500).json({ error: 'User data failed to load.' })
   }
   next()
-}
-
-async function fetchReviewMovie(movieId) {
-  try {
-    const movie = await fetchTmdb(`/movie/${movieId}`)
-    return {
-      id: movie.id,
-      title: movie.title,
-      posterPath: movie.poster_path,
-      releaseDate: movie.release_date,
-    }
-  } catch (error) {
-    if (error instanceof TmdbHttpError && error.status === 404) return null
-    throw error
-  }
 }
 
 function listFollowProfiles(ownerColumn, profileColumn) {
@@ -284,63 +254,16 @@ router.route('/:username/follow')
     }
   })
 
-router.get('/:username/reviews', (req, res, next) => {
-  res.set('Cache-Control', 'no-store')
-  if (req.headers.authorization === undefined) return next()
-  return auth(req, res, next)
-}, async (req, res) => {
-  const { page, limit, offset, error: paginationError } = parsePagination(req.query)
-  if (paginationError) return res.status(400).json({ error: paginationError })
+router.get('/:username/reviews', optionalReviewAuth, async (req, res) => {
+  const pagination = parsePagination(req.query)
+  if (pagination.error) return res.status(400).json({ error: pagination.error })
 
   try {
     const { data: user, error: userError } = await findUserId(req.params.username)
     if (userError) throw userError
     if (!user) return res.status(404).json({ error: 'User not found.' })
 
-    const { data: reviews, error: reviewsError } = await supabase
-      .from('reviews')
-      .select('id, movie_id, score, review, created_at')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .range(offset, offset + limit)
-
-    if (reviewsError) throw reviewsError
-
-    const pageReviews = reviews.slice(0, limit)
-    
-    const likedReviewIds = new Set()
-    if (res.locals.user && pageReviews.length) {
-      const { data: likes, error: likesError } = await supabase
-        .from('likes')
-        .select('review_id')
-        .eq('user_id', res.locals.user.id)
-        .in('review_id', pageReviews.map(row => row.id))
-
-      if (likesError) throw likesError
-      
-      for (const like of likes) likedReviewIds.add(like.review_id)
-    }
-
-    const movieIds = new Set(pageReviews.map(row => row.movie_id))
-    const movies = await Promise.all(
-      Array.from(movieIds, async movieId => [movieId, await fetchReviewMovie(movieId)]),
-    )
-    const moviesById = new Map(movies)
-
-    return res.json({
-      reviews: pageReviews.map(row => ({
-        id: row.id,
-        movieId: row.movie_id,
-        movie: moviesById.get(row.movie_id),
-        score: row.score,
-        review: row.review,
-        liked: likedReviewIds.has(row.id),
-        createdAt: row.created_at,
-      })),
-      page,
-      hasMore: reviews.length > limit
-    })
+    return await sendReviewPage(res, 'user_id', user.id, pagination)
   } catch {
     return res.status(500).json({ error: 'Reviews failed to load.' })
   }

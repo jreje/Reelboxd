@@ -1,4 +1,8 @@
 import { Router } from 'express'
+import auth from '../middleware/auth.js'
+import { parsePagination } from '../pagination.js'
+import { optionalReviewAuth, sendReviewPage } from '../review-list.js'
+import { supabase } from '../supabase.js'
 import { fetchTmdb, TmdbHttpError } from '../tmdb.js'
 
 const router = Router()
@@ -73,11 +77,66 @@ router.get('/random', async (req, res) => {
   }
 })
 
-router.get('/:movieId', async (req, res) => {
+function validateMovieId(req, res, next) {
   const { movieId } = req.params
   if (!/^\d+$/.test(movieId) || Number(movieId) < 1 || Number(movieId) > 2_147_483_647) {
     return res.status(400).json({ error: 'Movie ID must be a positive 32-bit integer.' })
   }
+  return next()
+}
+
+router.get('/:movieId/reviews', optionalReviewAuth, validateMovieId, async (req, res) => {
+  const pagination = parsePagination(req.query)
+  if (pagination.error) return res.status(400).json({ error: pagination.error })
+
+  try {
+    return await sendReviewPage(res, 'movie_id', req.params.movieId, pagination)
+  } catch {
+    return res.status(500).json({ error: 'Reviews failed to load.' })
+  }
+})
+
+router.post('/:movieId/reviews', auth, validateMovieId, async (req, res) => {
+  const { score, review } = req.body ?? {}
+  if (!Number.isInteger(score) || score < -32_768 || score > 32_767) {
+    return res.status(400).json({ error: 'Score must be a 16-bit integer.' })
+  }
+  if (typeof review !== 'string' || !review.trim()) {
+    return res.status(400).json({ error: 'Review must be a non-empty string.' })
+  }
+
+  try {
+    const { data: created, error } = await supabase
+      .from('reviews')
+      .insert({
+        user_id: res.locals.user.id,
+        movie_id: Number(req.params.movieId),
+        score,
+        review: review.trim(),
+      })
+      .select('id, movie_id, score, review, created_at')
+      .single()
+
+    if (error?.code === '23505') return res.status(409).json({ error: 'Review already exists.' })
+    if (error?.code === '23514') return res.status(400).json({ error: 'Review data is invalid.' })
+    if (error) throw error
+
+    return res.status(201).json({
+      review: {
+        id: created.id,
+        movieId: created.movie_id,
+        score: created.score,
+        review: created.review,
+        createdAt: created.created_at,
+      },
+    })
+  } catch {
+    return res.status(500).json({ error: 'Review failed to be created.' })
+  }
+})
+
+router.get('/:movieId', validateMovieId, async (req, res) => {
+  const { movieId } = req.params
 
   try {
     const movie = await fetchTmdb(`/movie/${movieId}`)
