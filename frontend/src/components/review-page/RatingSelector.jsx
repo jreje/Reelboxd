@@ -1,8 +1,7 @@
-import { Heart, Star, X } from "lucide-react"
+import { Star, X } from "lucide-react"
 import { useState } from "react";
 
-export default function RatingSelector() {
-    const [rating, setRating] = useState(0);
+export default function RatingSelector({ rating, onChange }) {
     const [hoverRating, setHoverRating] = useState(0);
     const [hovering, setHovering] = useState(false);
     let stars = [1, 2, 3, 4, 5];
@@ -25,26 +24,28 @@ export default function RatingSelector() {
                             setHovering(true);
                         }}
                         onMouseLeave={() => setHovering(false)}
-                        onClick={() => setRating(value)}
+                        onClick={() => onChange(value)}
                     >
                         <Star
                             strokeWidth={0}
                             className={
                                 value <= (hoverRating || rating)
                                 ? "fill-reel-primary"
-                                : "fill-slate-900"
+                                : "fill-reel-secondary"
                             }
                         />
                     </button>
                 ))}
 
                 <button
+                type="button"
+                aria-label="Clear rating"
                 onClick={() => {
                     setHoverRating(0);
-                    setRating(0);
+                    onChange(0);
                 }}
                 >
-                    <X size={20} className={hovering ? "text-gray-300" : "text-gray-700"}/>   
+                    <X size={20} className={hovering ? "text-gray-300" : "text-reel-secondary"}/>   
                 </button> 
             </div>
         </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useApi } from "../../lib/useApi";
 import { useSession } from "../../lib/useSession";
 import FavoriteFilms from "./FavoriteFilms";
@@ -37,6 +37,7 @@ function SignedInProfile() {
 
 export default function ProfilePage() {
     const session = useSession();
+    const location = useLocation();
 
     if (session === undefined) return <ProfileMessage>Loading profile...</ProfileMessage>;
 
@@ -48,5 +49,5 @@ export default function ProfilePage() {
         );
     }
 
-    return <SignedInProfile key={session.user.id} />;
+    return <SignedInProfile key={`${session.user.id}-${location.key}`} />;
 }
