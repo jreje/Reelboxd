@@ -10,9 +10,11 @@ export default function ReviewPage() {
 
     return (
         <div className="bg-slate-600 p-4 rounded-lg">
-            <div className="flex flex-row justify-between mb-4 border-b-1 border-slate-700">
+            <div className="flex flex-row justify-between mb-4 border-b-1 border-slate-700 pb-2 ">
                 <h1 className="text-white font-semibold text-2xl">I watched...</h1>
-                <X className="text-2xl text-gray-300"></X>
+                <button>
+                    <X className="text-2xl text-gray-300"></X>
+                </button>
             </div>
 
             <article className="flex flex-col gap-3 py-4 md:flex-row">
