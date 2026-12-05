@@ -109,6 +109,42 @@ router.get('/spotlight', async (_req, res) => {
   }
 })
 
+const MOVIE_LISTS = {
+  popular: () => ['/trending/movie/week'],
+  'now-playing': () => ['/movie/now_playing', { region: 'US' }],
+  'top-rated': () => ['/discover/movie', {
+    sort_by: 'vote_average.desc',
+    'vote_count.gte': '5000',
+  }],
+  upcoming: () => ['/discover/movie', {
+    sort_by: 'popularity.desc',
+    'primary_release_date.gte': new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  }],
+}
+
+router.get('/lists/:list', async (req, res) => {
+  const { list } = req.params
+  if (!Object.hasOwn(MOVIE_LISTS, list)) {
+    return res.status(404).json({ error: 'Film list not found.' })
+  }
+
+  try {
+    const { results } = await fetchTmdb(...MOVIE_LISTS[list]())
+    const films = results
+      .filter((movie) => movie.poster_path)
+      .map(({ id, title, poster_path, release_date }) => ({
+        id,
+        title,
+        posterPath: poster_path,
+        releaseDate: release_date || null,
+      }))
+
+    return res.json({ films })
+  } catch {
+    return res.status(502).json({ error: 'Films are unavailable.' })
+  }
+})
+
 function validateMovieId(req, res, next) {
   const { movieId } = req.params
   if (!/^\d+$/.test(movieId) || Number(movieId) < 1 || Number(movieId) > 2_147_483_647) {

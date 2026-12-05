@@ -9,6 +9,7 @@ const PAGE_SIZE = 10
 const RECENT_FILMS = 8
 const BATCH_SIZE = 1000
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+const TOP_REVIEWERS = 5
 
 async function loadFollowedIds(userId) {
   const { data, error } = await supabase
@@ -129,6 +130,59 @@ async function loadReviewedMovieIds() {
     if (data.length < BATCH_SIZE) return [...movieIds]
   }
 }
+
+async function loadReviewerStats() {
+  const stats = new Map()
+
+  for (let offset = 0; ; offset += BATCH_SIZE) {
+    const { data, error } = await supabase
+      .from('reviews')
+      .select('user_id, movie_id')
+      .order('id', { ascending: false })
+      .range(offset, offset + BATCH_SIZE - 1)
+
+    if (error) throw error
+    for (const row of data) {
+      const entry = stats.get(row.user_id) ?? { movieIds: new Set(), reviewCount: 0 }
+      entry.movieIds.add(row.movie_id)
+      entry.reviewCount += 1
+      stats.set(row.user_id, entry)
+    }
+    if (data.length < BATCH_SIZE) return stats
+  }
+}
+
+router.get('/reviewers', optionalReviewAuth, async (req, res) => {
+  const viewerId = res.locals.user?.id
+
+  try {
+    const [stats, followedIds] = await Promise.all([
+      loadReviewerStats(),
+      viewerId ? loadFollowedIds(viewerId) : [],
+    ])
+
+    const top = [...stats]
+      .filter(([userId]) => userId !== viewerId)
+      .sort(([, a], [, b]) => b.reviewCount - a.reviewCount)
+      .slice(0, TOP_REVIEWERS)
+    const authors = await loadAuthors(top.map(([userId]) => userId))
+    const followed = new Set(followedIds)
+
+    return res.json({
+      reviewers: top
+        .filter(([userId]) => authors.has(userId))
+        .map(([userId, { movieIds, reviewCount }]) => ({
+          ...authors.get(userId),
+          filmCount: movieIds.size,
+          reviewCount,
+          followed: followed.has(userId),
+        })),
+    })
+  } catch (error) {
+    console.error(error)
+    return res.status(500).json({ error: 'Reviewers failed to load.' })
+  }
+})
 
 router.get('/recent', async (_req, res) => {
   try {
