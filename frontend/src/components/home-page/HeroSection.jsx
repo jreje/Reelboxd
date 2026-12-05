@@ -2,10 +2,14 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom";
 import { cn } from "cn";
 import { buttonVariants } from "../ui/button";
+import { useSession } from "../../lib/useSession";
+import ReviewModal from "../review-page/ReviewModal";
 
 export default function HeroSection() {
 
     const [movie, setMovie] = useState(null);
+    const session = useSession();
+    const actionClass = cn(buttonVariants({ className: "bg-reel-primary mx-8 py-6 text-lg font-semibold mt-4 font-sans" }));
 
     useEffect(() => {
         fetch("/api/movies/random")
@@ -38,7 +42,8 @@ export default function HeroSection() {
                 <span>Track the films you watch.</span>
                 <span>Tell your friends what's up.</span>
                 <span>Find your next film.</span>
-                <Link to="/signup" className={cn(buttonVariants({ className: "bg-reel-primary mx-8 py-6 text-lg font-semibold mt-4 font-sans" }))}>Get started -- It's free!</Link>
+                {session && <ReviewModal triggerClassName={cn(actionClass, "cursor-pointer")}>Review a film</ReviewModal>}
+                {session === null && <Link to="/signup" className={actionClass}>Get started -- It's free!</Link>}
             </div>
         </div>
 

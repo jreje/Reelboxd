@@ -6,6 +6,7 @@ import FooterComponent from './components/global/FooterComponent'
 import RecommendationPageContainer from './components/recommendations/RecommendationPageContainer'
 import ProfilePage from './components/profile-page/ProfilePage'
 import SignInPage from './components/signin/SignInPage'
+import FilmPage from './components/film-page/FilmPage'
 import SignUpPage from './components/signin/SignUpPage'
 import MembersPage from './components/members-page/MembersPage'
 import MemberProfilePage from './components/members-page/MemberProfilePage'
@@ -24,6 +25,7 @@ function App() {
         <Route path="/members" element={<MembersPage />} />
         <Route path="/members/:username" element={<MemberProfilePage />} />
         <Route path="/members/:username/reviews" element={<MemberReviewsPage />} />
+        <Route path="/films/:movieId" element={<FilmPage />} />
         <Route path="/signin" element={<SignInPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
