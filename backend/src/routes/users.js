@@ -14,6 +14,40 @@ function publicProfile(user) {
   }
 }
 
+async function sendProfile(res, column, value) {
+  try {
+    const { data: user, error: userError } = await supabase
+      .from('users')
+      .select('*')
+      .eq(column, value)
+      .maybeSingle()
+
+    if (userError) throw userError
+
+    if (!user) return res.status(404).json({ error: 'User not found.' })
+
+    const [followedResult, followersResult] = await Promise.all([
+      supabase
+        .from('follows')
+        .select('*', { count: 'exact', head: true })
+        .eq('follower_id', user.id),
+      supabase
+        .from('follows')
+        .select('*', { count: 'exact', head: true })
+        .eq('followed_id', user.id),
+    ])
+
+    const error = followedResult.error ?? followersResult.error
+    if (error) throw error
+
+    return res.json({
+      user: publicProfile(user),
+      followingCount: followedResult.count ?? 0,
+      followerCount: followersResult.count ?? 0,
+    })
+  } catch (error) { return res.status(500).json({ error: 'User data failed to load.' })}
+}
+
 function parsePagination(query) {
   const { page: pageParam = '1' } = query
   if (typeof pageParam !== 'string' || !/^\d+$/.test(pageParam)) {
@@ -99,6 +133,10 @@ router.post('/', auth, async (req, res) => {
     return res.status(400).json({ error: 'username and displayName must be non-empty strings.' })
   }
 
+  if (username.toLowerCase() === 'me') {
+    return res.status(400).json({ error: 'That username is reserved.' })
+  }
+
   try {
     const { error } = await supabase
       .from('users')
@@ -110,41 +148,57 @@ router.post('/', auth, async (req, res) => {
   return res.status(201).json({ message: 'User created successfully.' })
 })
 
-router.get('/:username', async (req, res) => {
-  const username = String(req.params.username)
+// Must be registered before '/:username' so "me" isn't treated as a username.
+router.get('/me', auth, (_req, res) => {
+  res.set('Cache-Control', 'no-store')
+  return sendProfile(res, 'id', res.locals.user.id)
+})
+
+router.patch('/me', auth, async (req, res) => {
+  const { username, displayName } = req.body ?? {}
+
+  if (typeof username !== 'string' || !username.trim() ||
+      typeof displayName !== 'string' || !displayName.trim()) {
+    return res.status(400).json({ error: 'username and displayName must be non-empty strings.' })
+  }
+
+  const newUsername = username.trim()
 
   try {
-    const { data: user, error: userError } = await supabase
+    const { data: current, error: currentError } = await supabase
       .from('users')
-      .select('*')
-      .eq('username', username)
+      .select('username')
+      .eq('id', res.locals.user.id)
       .maybeSingle()
 
-    if (userError) throw userError
+    if (currentError) throw currentError
+    if (!current) return res.status(404).json({ error: 'User not found.' })
 
-    if (!user) return res.status(404).json({ error: 'User not found.' })
+    if (newUsername !== current.username) {
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(newUsername)) {
+        return res.status(400).json({ error: 'Usernames must be 3-20 letters, numbers, or underscores.' })
+      }
 
-    const [followedResult, followersResult] = await Promise.all([
-      supabase
-        .from('follows')
-        .select('*', { count: 'exact', head: true })
-        .eq('follower_id', user.id),
-      supabase
-        .from('follows')
-        .select('*', { count: 'exact', head: true })
-        .eq('followed_id', user.id),
-    ])
+      const { data: owner, error: ownerError } = await findUserId(newUsername)
+      if (ownerError) throw ownerError
+      if (owner) return res.status(409).json({ error: 'That username is taken.' })
+    }
 
-    const error = followedResult.error ?? followersResult.error
+    const { data: user, error } = await supabase
+      .from('users')
+      .update({ username: newUsername, display_name: displayName.trim() })
+      .eq('id', res.locals.user.id)
+      .select(publicProfileColumns)
+      .single()
+
+    if (error?.code === '23505') return res.status(409).json({ error: 'That username is taken.' })
     if (error) throw error
 
-    return res.json({
-      user: publicProfile(user),
-      followingCount: followedResult.count ?? 0,
-      followerCount: followersResult.count ?? 0,
-    })
-  } catch (error) { return res.status(500).json({ error: 'User data failed to load.' })}
+    return res.json({ user: publicProfile(user) })
+  } catch { return res.status(500).json({ error: 'Profile failed to update.' }) }
 })
+
+router.get('/:username', (req, res) => sendProfile(res, 'username', String(req.params.username)))
 
 router.get('/:username/followers', listFollowProfiles('followed_id', 'follower_id'))
 router.get('/:username/following', listFollowProfiles('follower_id', 'followed_id'))
