@@ -10,10 +10,10 @@
  * 
  */
 
+import { DEFAULT_AVATAR } from "../../lib/avatar";
 import EditProfileModal from "./EditProfileModal";
 
 export default function ProfileHeader({ user, followerCount, followingCount, onProfileSaved }) {
-    const DEFAULT_AVATAR ="https://s.ltrbxd.com/static/img/avatar220-BlsAxsT2.png";
     const stats = [
         { label: "Films", value: "–" },
         { label: "Followers", value: followerCount },
@@ -24,7 +24,7 @@ export default function ProfileHeader({ user, followerCount, followingCount, onP
         <section className="flex flex-col gap-5 px-4 py-4 text-white lg:flex-row lg:items-center">
             <div className="flex min-w-0 items-center gap-3 sm:gap-4 md:gap-6">
                 <img
-                src={DEFAULT_AVATAR}
+                src={user.avatarUrl ?? DEFAULT_AVATAR}
                 alt=""
                 className="size-16 shrink-0 rounded-full object-cover sm:size-20 md:size-32"
                 />

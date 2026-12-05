@@ -1,6 +1,5 @@
+import { DEFAULT_AVATAR } from "../../lib/avatar";
 import { useApi } from "../../lib/useApi";
-
-const DEFAULT_AVATAR = "https://s.ltrbxd.com/static/img/avatar220-BlsAxsT2.png";
 
 export default function RecentReviews({ user }) {
     const { data, error } = useApi(`/api/users/${encodeURIComponent(user.username)}/reviews`);
@@ -27,7 +26,7 @@ export default function RecentReviews({ user }) {
                                 {movie?.title ?? "Unknown film"} <span className="font-sans text-base font-normal text-[#9ab]">{movie?.releaseDate?.slice(0, 4)}</span>
                             </h3>
                             <div className="flex flex-wrap items-center gap-2">
-                                <img className="size-6 rounded-full border border-reel-secondary" src={DEFAULT_AVATAR} alt="" />
+                                <img className="size-6 rounded-full object-cover border border-reel-secondary" src={user.avatarUrl ?? DEFAULT_AVATAR} alt="" />
                                 <span className="text-sm font-bold text-[#9ab]">{user.displayName}</span>
                                 {score != null && <span className="text-reel-primary" aria-label="Rating">★ {score}</span>}
                             </div>

@@ -1,6 +1,5 @@
+import { DEFAULT_AVATAR } from "../../lib/avatar";
 import { useApi } from "../../lib/useApi";
-
-const DEFAULT_AVATAR = "https://s.ltrbxd.com/static/img/avatar220-BlsAxsT2.png";
 
 export default function Following({ username, count }) {
     const { data, error } = useApi(`/api/users/${encodeURIComponent(username)}/following`);
@@ -18,7 +17,7 @@ export default function Following({ username, count }) {
                     {data?.users.map((followed) => (
                         <img
                             key={followed.username}
-                            src={DEFAULT_AVATAR}
+                            src={followed.avatarUrl ?? DEFAULT_AVATAR}
                             alt={followed.displayName}
                             title={followed.displayName}
                             className="size-8 shrink-0 rounded-full object-cover sm:size-16 md:size-20"
