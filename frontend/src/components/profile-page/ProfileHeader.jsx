@@ -10,17 +10,15 @@
  * 
  */
 
-import { Button } from "@base-ui/react";
+import EditProfileModal from "./EditProfileModal";
 
-export default function() {
+export default function ProfileHeader({ user, followerCount, followingCount, onProfileSaved }) {
     const DEFAULT_AVATAR ="https://s.ltrbxd.com/static/img/avatar220-BlsAxsT2.png";
     const stats = [
-        {label: "Films", value: 0},
-        {label: "Followers", value: 0},
-        { label: "Following", value: 0}
+        { label: "Films", value: "–" },
+        { label: "Followers", value: followerCount },
+        { label: "Following", value: followingCount }
     ]
-
-    const isSignedIn = false;
 
     return (
         <section className="flex flex-col gap-5 px-4 py-4 text-white lg:flex-row lg:items-center">
@@ -31,16 +29,12 @@ export default function() {
                 className="size-16 shrink-0 rounded-full object-cover sm:size-20 md:size-32"
                 />
 
-                <h1 className="min-w-0 truncate text-2xl font-bold sm:text-2xl md:text-3xl">Profile Username</h1>
+                <div className="min-w-0">
+                    <h1 className="truncate text-2xl font-bold md:text-3xl">{user.displayName}</h1>
+                    <p className="truncate text-sm text-[#9ab]">@{user.username}</p>
+                </div>
 
-                <Button
-                type="button"
-                variant="secondary"
-                onClick={isSignedIn ? () => {} : () => {}}
-                className="shrink-0 py-2 px-3 bg-reel-secondary text-sm sm:text-base text-gray-300 rounded font-semibold font-sans"
-                >
-                    {isSignedIn ? "EditProfile" : "Follow"}
-                </Button>
+                <EditProfileModal user={user} onSaved={onProfileSaved} />
 
             </div>
 
