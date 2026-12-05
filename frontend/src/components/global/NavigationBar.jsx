@@ -37,6 +37,7 @@ export default function NavigationBar() {
                 </ul> */}
                 <div className="flex items-center gap-4 md:pr-4 lg:gap-8">
                     <ul className="hidden items-center gap-4 text-sm font-semibold uppercase md:flex lg:gap-8">
+                        <li><NavLink to="/films" className={linkClass}>Films</NavLink></li>
                         <li><NavLink to="/recommendations" className={linkClass}>Recommendations</NavLink></li>
                         <li><NavLink to="/members" className={linkClass}>Members</NavLink></li>
                         <li><NavLink to="/profile" className={linkClass}>Profile</NavLink></li>
