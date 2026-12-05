@@ -34,7 +34,7 @@ function SearchResults({ url, page, onPageChange, onSelect }) {
     );
 }
 
-export default function MovieSearch({ onSelect }) {
+export default function MovieSearch({ onSelect, autoFocus = true }) {
     const [query, setQuery] = useState("");
     const [search, setSearch] = useState({ term: "", page: 1 });
     const term = query.trim();
@@ -49,7 +49,7 @@ export default function MovieSearch({ onSelect }) {
     return (
         <div className="flex flex-col gap-3">
             <Input
-                autoFocus
+                autoFocus={autoFocus}
                 aria-label="Search for a film"
                 placeholder="Search for a film..."
                 value={query}
