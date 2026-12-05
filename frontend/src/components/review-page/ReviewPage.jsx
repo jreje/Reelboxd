@@ -1,6 +1,7 @@
 import { X, Heart } from "lucide-react"
 import { useState } from "react"
 import RatingSelector from "./RatingSelector";
+import { Button } from "../ui/button";
 
 
 export default function ReviewPage() {
@@ -49,6 +50,16 @@ export default function ReviewPage() {
                     </div>
                 </div>
             </article>
+            <div className="flex justify-end">
+                <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {}}
+                    className="justify-end shrink-0 py-2 px-3 bg-reel-primary text-sm sm:text-base text-gray-300 rounded-2xl font-semibold font-sans"
+                    >
+                        Save
+                </Button>
+            </div>
         </div>
     )
 }
