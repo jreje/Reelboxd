@@ -1,21 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { supabase } from "../../../supabase.js";
+import { apiRequest } from "../../lib/apiRequest";
 import FeedPost from "./FeedPost";
-
-async function request(url, options = {}) {
-    const { data: { session } } = await supabase.auth.getSession();
-    const response = await fetch(url, {
-        ...options,
-        headers: session ? { Authorization: `Bearer ${session.access_token}` } : {}
-    });
-
-    if (response.status === 204) return null;
-
-    const body = await response.json().catch(() => null);
-    if (!response.ok || !body) throw new Error(body?.error ?? "Couldn't reach the server.");
-    return body;
-}
 
 function usePending() {
     const [pending, setPending] = useState(() => new Set());
@@ -30,7 +16,7 @@ function usePending() {
     return [pending, setBusy];
 }
 
-export default function ReviewFeed({ filter, isSignedIn }) {
+export default function ReviewFeed({ query, emptyText, isSignedIn, profileUsername }) {
     const [page, setPage] = useState({ before: null });
     const [reviews, setReviews] = useState([]);
     const [result, setResult] = useState({ page: null, nextCursor: null, error: null });
@@ -42,12 +28,12 @@ export default function ReviewFeed({ filter, isSignedIn }) {
 
     useEffect(() => {
         const controller = new AbortController();
-        const params = new URLSearchParams({ filter });
+        const params = new URLSearchParams(query);
         if (page.before) params.set("before", page.before);
 
         const load = async () => {
             try {
-                const body = await request(`/api/feed?${params}`, { signal: controller.signal });
+                const body = await apiRequest(`/api/feed?${params}`, { signal: controller.signal });
                 if (controller.signal.aborted) return;
                 setReviews((current) => {
                     const known = new Set(current.map((post) => post.id));
@@ -63,7 +49,7 @@ export default function ReviewFeed({ filter, isSignedIn }) {
 
         load();
         return () => controller.abort();
-    }, [filter, page]);
+    }, [query, page]);
 
     const updatePosts = (matches, change) => {
         setReviews((current) => current.map((post) => matches(post) ? change(post) : post));
@@ -86,7 +72,7 @@ export default function ReviewFeed({ filter, isSignedIn }) {
         apply(liked);
 
         try {
-            await request(`/api/reviews/${post.id}/like`, { method: liked ? "PUT" : "DELETE" });
+            await apiRequest(`/api/reviews/${post.id}/like`, { method: liked ? "PUT" : "DELETE" });
         } catch (error) {
             apply(!liked);
             setActionError(error.message);
@@ -112,7 +98,7 @@ export default function ReviewFeed({ filter, isSignedIn }) {
         apply(followed);
 
         try {
-            await request(`/api/users/${encodeURIComponent(author.username)}/follow`, { method: followed ? "PUT" : "DELETE" });
+            await apiRequest(`/api/users/${encodeURIComponent(author.username)}/follow`, { method: followed ? "PUT" : "DELETE" });
         } catch (error) {
             apply(!followed);
             setActionError(error.message);
@@ -134,6 +120,7 @@ export default function ReviewFeed({ filter, isSignedIn }) {
                     <FeedPost
                         key={post.id}
                         post={post}
+                        showFollow={!post.author.isSelf && post.author.username !== profileUsername}
                         isLiking={pendingLikes.has(post.id)}
                         isFollowing={pendingFollows.has(post.author.username)}
                         onToggleLike={toggleLike}
@@ -143,9 +130,7 @@ export default function ReviewFeed({ filter, isSignedIn }) {
             </div>
 
             {isEmpty && (
-                <p className="py-10 text-center text-[#9ab]">
-                    {filter === "following" ? "No reviews yet from people you follow." : "No reviews from other members yet."}
-                </p>
+                <p className="py-10 text-center text-[#9ab]">{emptyText}</p>
             )}
 
             {isLoading && <p className="py-6 text-center text-[#9ab]">Loading reviews...</p>}

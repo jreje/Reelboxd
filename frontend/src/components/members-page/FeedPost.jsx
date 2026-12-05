@@ -1,4 +1,5 @@
 import { Heart, Star } from "lucide-react";
+import { Link } from "react-router";
 import { DEFAULT_AVATAR } from "../../lib/avatar";
 import { posterUrl, releaseYear } from "../../lib/tmdb";
 
@@ -24,33 +25,38 @@ function Stars({ score }) {
     );
 }
 
-export default function FeedPost({ post, isLiking, isFollowing, onToggleLike, onToggleFollow }) {
+export default function FeedPost({ post, showFollow, isLiking, isFollowing, onToggleLike, onToggleFollow }) {
     const { author, movie, score, review, createdAt, liked, likeCount } = post;
+    const profilePath = `/members/${encodeURIComponent(author.username)}`;
 
     return (
         <article className="flex gap-3 py-5">
-            <img
-                src={author.avatarUrl ?? DEFAULT_AVATAR}
-                alt=""
-                className="size-10 shrink-0 rounded-full border border-reel-secondary object-cover sm:size-12"
-            />
+            <Link to={profilePath} aria-label={`${author.displayName}'s profile`} className="shrink-0 self-start">
+                <img
+                    src={author.avatarUrl ?? DEFAULT_AVATAR}
+                    alt=""
+                    className="size-10 rounded-full border border-reel-secondary object-cover sm:size-12"
+                />
+            </Link>
 
             <div className="flex min-w-0 flex-1 flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                        <span className="truncate font-bold text-white">{author.displayName}</span>
-                        <span className="truncate text-sm text-[#9ab]">@{author.username}</span>
+                        <Link to={profilePath} className="truncate font-bold text-white hover:text-reel-blue">{author.displayName}</Link>
+                        <Link to={profilePath} className="truncate text-sm text-[#9ab] hover:text-reel-blue">@{author.username}</Link>
                         <time dateTime={createdAt} className="text-sm text-[#678]">· {timeAgo(createdAt)}</time>
                     </div>
-                    <button
-                        type="button"
-                        aria-pressed={author.followed}
-                        disabled={isFollowing}
-                        onClick={() => onToggleFollow(author)}
-                        className={`shrink-0 cursor-pointer rounded-sm border px-3 py-1 text-xs font-semibold uppercase disabled:opacity-50 ${author.followed ? "border-reel-secondary text-[#9ab] hover:border-reel-orange hover:text-reel-orange" : "border-reel-primary bg-reel-primary text-white"}`}
-                    >
-                        {author.followed ? "Following" : "Follow"}
-                    </button>
+                    {showFollow && (
+                        <button
+                            type="button"
+                            aria-pressed={author.followed}
+                            disabled={isFollowing}
+                            onClick={() => onToggleFollow(author)}
+                            className={`shrink-0 cursor-pointer rounded-sm border px-3 py-1 text-xs font-semibold uppercase disabled:opacity-50 ${author.followed ? "border-reel-secondary text-[#9ab] hover:border-reel-orange hover:text-reel-orange" : "border-reel-primary bg-reel-primary text-white"}`}
+                        >
+                            {author.followed ? "Following" : "Follow"}
+                        </button>
+                    )}
                 </div>
 
                 <div className="flex items-start gap-3">

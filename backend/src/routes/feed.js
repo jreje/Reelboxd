@@ -56,6 +56,13 @@ async function loadAuthors(userIds) {
   }]))
 }
 
+async function findUserId(username) {
+  const { data, error } = await supabase.from('users').select('id').eq('username', username).maybeSingle()
+
+  if (error) throw error
+  return data?.id ?? null
+}
+
 async function loadMovies(movieIds) {
   return new Map(await Promise.all(
     movieIds.map(async (movieId) => [movieId, await fetchReviewMovie(movieId).catch(() => null)]),
@@ -63,7 +70,7 @@ async function loadMovies(movieIds) {
 }
 
 router.get('/', optionalReviewAuth, async (req, res) => {
-  const { filter = 'all', before } = req.query
+  const { filter = 'all', before, author, likedBy } = req.query
   const viewerId = res.locals.user?.id
 
   if (filter !== 'all' && filter !== 'following') {
@@ -72,11 +79,21 @@ router.get('/', optionalReviewAuth, async (req, res) => {
   if (before !== undefined && (typeof before !== 'string' || !/^[1-9]\d{0,17}$/.test(before))) {
     return res.status(400).json({ error: 'before must be a review ID.' })
   }
+  if ([author, likedBy].some((name) => name !== undefined && (typeof name !== 'string' || !name))) {
+    return res.status(400).json({ error: 'author and likedBy must be usernames.' })
+  }
   if (filter === 'following' && !viewerId) {
     return res.status(401).json({ error: 'Sign in to see people you follow.' })
   }
 
   try {
+    const authorId = author ? await findUserId(author) : null
+    const likerId = likedBy ? await findUserId(likedBy) : null
+
+    if ((author && !authorId) || (likedBy && !likerId)) {
+      return res.status(404).json({ error: 'User not found.' })
+    }
+
     const followedIds = viewerId ? await loadFollowedIds(viewerId) : []
 
     if (filter === 'following' && followedIds.length === 0) {
@@ -85,11 +102,13 @@ router.get('/', optionalReviewAuth, async (req, res) => {
 
     let query = supabase
       .from('reviews')
-      .select('id, user_id, movie_id, score, review, created_at')
+      .select(`id, user_id, movie_id, score, review, created_at${likerId ? ', likes!inner(user_id)' : ''}`)
       .order('id', { ascending: false })
       .limit(PAGE_SIZE + 1)
 
-    if (viewerId) query = query.neq('user_id', viewerId)
+    if (authorId) query = query.eq('user_id', authorId)
+    if (likerId) query = query.eq('likes.user_id', likerId)
+    if (viewerId && !authorId && !likerId) query = query.neq('user_id', viewerId)
     if (filter === 'following') query = query.in('user_id', followedIds)
     if (before) query = query.lt('id', before)
 
@@ -111,7 +130,7 @@ router.get('/', optionalReviewAuth, async (req, res) => {
       id: row.id,
       movie: movies.get(row.movie_id) ?? null,
       author: authors.has(row.user_id)
-        ? { ...authors.get(row.user_id), followed: followed.has(row.user_id) }
+        ? { ...authors.get(row.user_id), followed: followed.has(row.user_id), isSelf: row.user_id === viewerId }
         : null,
       score: row.score,
       review: row.review,

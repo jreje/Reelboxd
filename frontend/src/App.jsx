@@ -8,6 +8,7 @@ import ProfilePage from './components/profile-page/ProfilePage'
 import SignInPage from './components/signin/SignInPage'
 import SignUpPage from './components/signin/SignUpPage'
 import MembersPage from './components/members-page/MembersPage'
+import MemberProfilePage from './components/members-page/MemberProfilePage'
 
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
         <Route path="/recommendations" element={<RecommendationPageContainer />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/members" element={<MembersPage />} />
+        <Route path="/members/:username" element={<MemberProfilePage />} />
         <Route path="/signin" element={<SignInPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

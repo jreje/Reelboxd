@@ -29,7 +29,8 @@ async function sendProfile(res, column, value) {
 
     if (!user) return res.status(404).json({ error: 'User not found.' })
 
-    const [followedResult, followersResult] = await Promise.all([
+    const viewerId = res.locals.user?.id
+    const [followedResult, followersResult, reviewsResult, viewerResult] = await Promise.all([
       supabase
         .from('follows')
         .select('*', { count: 'exact', head: true })
@@ -38,15 +39,29 @@ async function sendProfile(res, column, value) {
         .from('follows')
         .select('*', { count: 'exact', head: true })
         .eq('followed_id', user.id),
+      supabase
+        .from('reviews')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id),
+      viewerId
+        ? supabase
+          .from('follows')
+          .select('*', { count: 'exact', head: true })
+          .eq('follower_id', viewerId)
+          .eq('followed_id', user.id)
+        : { count: 0, error: null },
     ])
 
-    const error = followedResult.error ?? followersResult.error
+    const error = followedResult.error ?? followersResult.error ?? reviewsResult.error ?? viewerResult.error
     if (error) throw error
 
     return res.json({
       user: publicProfile(user, await getAvatarUrl(user.id)),
       followingCount: followedResult.count ?? 0,
       followerCount: followersResult.count ?? 0,
+      reviewCount: reviewsResult.count ?? 0,
+      followed: (viewerResult.count ?? 0) > 0,
+      isSelf: user.id === viewerId,
     })
   } catch (error) { return res.status(500).json({ error: 'User data failed to load.' })}
 }
@@ -200,7 +215,7 @@ router.put('/me/avatar', auth, readAvatar, async (req, res) => {
   }
 })
 
-router.get('/:username', (req, res) => sendProfile(res, 'username', String(req.params.username)))
+router.get('/:username', optionalReviewAuth, (req, res) => sendProfile(res, 'username', String(req.params.username)))
 
 router.get('/:username/followers', listFollowProfiles('followed_id', 'follower_id'))
 router.get('/:username/following', listFollowProfiles('follower_id', 'followed_id'))

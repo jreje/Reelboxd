@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { DEFAULT_AVATAR } from "../../lib/avatar";
 import { useApi } from "../../lib/useApi";
 
@@ -15,13 +16,14 @@ export default function Following({ username, count }) {
                     {!data && <p className="text-[#9ab]">{error ?? "Loading..."}</p>}
                     {data?.users.length === 0 && <p className="text-[#9ab]">Not following anyone yet.</p>}
                     {data?.users.map((followed) => (
-                        <img
-                            key={followed.username}
-                            src={followed.avatarUrl ?? DEFAULT_AVATAR}
-                            alt={followed.displayName}
-                            title={followed.displayName}
-                            className="size-8 shrink-0 rounded-full object-cover sm:size-16 md:size-20"
-                        />
+                        <Link key={followed.username} to={`/members/${encodeURIComponent(followed.username)}`} className="shrink-0">
+                            <img
+                                src={followed.avatarUrl ?? DEFAULT_AVATAR}
+                                alt={followed.displayName}
+                                title={followed.displayName}
+                                className="size-8 rounded-full object-cover sm:size-16 md:size-20"
+                            />
+                        </Link>
                     ))}
                 </div>
             </div>
