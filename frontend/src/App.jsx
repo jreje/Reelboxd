@@ -18,19 +18,22 @@ function App() {
   return (
     <>
       <NavigationBar />
-      <Routes>
-        <Route path="/" element={<HomePageContainer />} />
-        <Route path="/recommendations" element={<RecommendationPageContainer />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/members" element={<MembersPage />} />
-        <Route path="/members/:username" element={<MemberProfilePage />} />
-        <Route path="/members/:username/reviews" element={<MemberReviewsPage />} />
-        <Route path="/signin" element={<SignInPage />} />
-        <Route path="/signup" element={<SignUpPage />} />
-        <Route path="/films" element={<FilmsPage/>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <FooterComponent />
+      <div className="flex-1">
+        <Routes>
+          <Route path="/" element={<HomePageContainer />} />
+          <Route path="/recommendations" element={<RecommendationPageContainer />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/members" element={<MembersPage />} />
+          <Route path="/members/:username" element={<MemberProfilePage />} />
+          <Route path="/members/:username/reviews" element={<MemberReviewsPage />} />
+          <Route path="/films/:movieId" element={<FilmPage />} />
+          <Route path="/films" element={<FilmsPage/>} />
+          <Route path="/reviews/popular" element={<PopularReviewsPage />} />
+          <Route path="/signin" element={<SignInPage />} />
+          <Route path="/signup" element={<SignUpPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
     </>
   )
 }
