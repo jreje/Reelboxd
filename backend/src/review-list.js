@@ -26,7 +26,7 @@ export async function fetchReviewMovie(movieId) {
 export async function sendReviewPage(res, filterColumn, filterValue, { page, limit, offset }) {
   const { data: reviews, error: reviewsError } = await supabase
     .from('reviews')
-    .select('id, movie_id, score, review, created_at')
+    .select('id, movie_id, score, review, created_at, likes(count)')
     .eq(filterColumn, filterValue)
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
@@ -62,6 +62,7 @@ export async function sendReviewPage(res, filterColumn, filterValue, { page, lim
       score: row.score,
       review: row.review,
       liked: likedReviewIds.has(row.id),
+      likeCount: row.likes[0]?.count ?? 0,
       createdAt: row.created_at,
     })),
     page,

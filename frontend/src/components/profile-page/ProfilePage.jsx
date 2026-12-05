@@ -18,12 +18,12 @@ function SignedInProfile() {
     if (error) return <ProfileMessage>Your profile couldn't be loaded: {error}</ProfileMessage>;
     if (!profile) return <ProfileMessage>Loading profile...</ProfileMessage>;
 
-    const { reviewCount, followerCount, followingCount } = profile;
+    const { reviewCount, likeCount, followerCount, followingCount } = profile;
     const user = savedUser ?? profile.user;
 
     return (
         <div className="mx-auto w-full max-w-5xl text-left md:px-2 md:pt-4">
-            <ProfileHeader user={user} reviewCount={reviewCount} followerCount={followerCount} followingCount={followingCount} onProfileSaved={setSavedUser} />
+            <ProfileHeader user={user} reviewCount={reviewCount} likeCount={likeCount} followerCount={followerCount} followingCount={followingCount} onProfileSaved={setSavedUser} />
             <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-4">
                 <div className="min-w-0">
                     <FavoriteFilms username={user.username} />

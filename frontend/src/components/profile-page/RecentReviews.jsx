@@ -1,3 +1,4 @@
+import { Heart } from "lucide-react";
 import { Link } from "react-router";
 import { DEFAULT_AVATAR } from "../../lib/avatar";
 import { useApi } from "../../lib/useApi";
@@ -15,7 +16,7 @@ export default function RecentReviews({ user }) {
             <div className="flex flex-col divide-y divide-reel-second-gray border-t border-reel-secondary mt-2">
                 {!reviews && <p className="py-4 text-[#9ab]">{error ?? "Loading reviews..."}</p>}
                 {reviews?.length === 0 && <p className="py-4 text-[#9ab]">No reviews yet.</p>}
-                {reviews?.map(({ id, movie, score, review }) => (
+                {reviews?.map(({ id, movie, score, review, likeCount }) => (
                     <article key={id} className="flex items-start gap-3 py-4">
                         <img
                             className="w-16 md:w-24 shrink-0 aspect-[2/3] object-cover rounded-sm border border-reel-secondary"
@@ -32,6 +33,10 @@ export default function RecentReviews({ user }) {
                                 {score != null && <span className="text-reel-primary" aria-label="Rating">★ {score}</span>}
                             </div>
                             <p className="font-serif text-[#9ab]">{review}</p>
+                            <p className="flex items-center gap-2 text-sm text-[#9ab]">
+                                <Heart size={16} strokeWidth={0} className="fill-reel-orange" />
+                                <span>{likeCount?.toLocaleString()} {likeCount === 1 ? "like" : "likes"}</span>
+                            </p>
                         </div>
                     </article>
                 ))}

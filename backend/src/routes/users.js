@@ -31,7 +31,7 @@ async function sendProfile(res, column, value) {
     if (!user) return res.status(404).json({ error: 'User not found.' })
 
     const viewerId = res.locals.user?.id
-    const [followedResult, followersResult, reviewsResult, viewerResult] = await Promise.all([
+    const [followedResult, followersResult, reviewsResult, likesResult, viewerResult] = await Promise.all([
       supabase
         .from('follows')
         .select('*', { count: 'exact', head: true })
@@ -44,6 +44,10 @@ async function sendProfile(res, column, value) {
         .from('reviews')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', user.id),
+      supabase
+        .from('likes')
+        .select('reviews!inner(user_id)', { count: 'exact', head: true })
+        .eq('reviews.user_id', user.id),
       viewerId
         ? supabase
           .from('follows')
@@ -53,7 +57,7 @@ async function sendProfile(res, column, value) {
         : { count: 0, error: null },
     ])
 
-    const error = followedResult.error ?? followersResult.error ?? reviewsResult.error ?? viewerResult.error
+    const error = followedResult.error ?? followersResult.error ?? reviewsResult.error ?? likesResult.error ?? viewerResult.error
     if (error) throw error
 
     return res.json({
@@ -61,6 +65,7 @@ async function sendProfile(res, column, value) {
       followingCount: followedResult.count ?? 0,
       followerCount: followersResult.count ?? 0,
       reviewCount: reviewsResult.count ?? 0,
+      likeCount: likesResult.count ?? 0,
       followed: (viewerResult.count ?? 0) > 0,
       isSelf: user.id === viewerId,
     })
