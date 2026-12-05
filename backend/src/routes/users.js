@@ -21,7 +21,7 @@ function parsePagination(query) {
   }
 
   const page = Number(pageParam)
-  const limit = 20
+  const limit = 10
   const offset = (page - 1) * limit
   if (page < 1 || !Number.isSafeInteger(offset + limit)) {
     return { error: 'page is out of range.' }
@@ -198,7 +198,11 @@ router.route('/:username/follow')
     }
   })
 
-router.get('/:username/reviews', async (req, res) => {
+router.get('/:username/reviews', (req, res, next) => {
+  res.set('Cache-Control', 'no-store')
+  if (req.headers.authorization === undefined) return next()
+  return auth(req, res, next)
+}, async (req, res) => {
   const { page, limit, offset, error: paginationError } = parsePagination(req.query)
   if (paginationError) return res.status(400).json({ error: paginationError })
 
@@ -218,6 +222,20 @@ router.get('/:username/reviews', async (req, res) => {
     if (reviewsError) throw reviewsError
 
     const pageReviews = reviews.slice(0, limit)
+    
+    const likedReviewIds = new Set()
+    if (res.locals.user && pageReviews.length) {
+      const { data: likes, error: likesError } = await supabase
+        .from('likes')
+        .select('review_id')
+        .eq('user_id', res.locals.user.id)
+        .in('review_id', pageReviews.map(row => row.id))
+
+      if (likesError) throw likesError
+      
+      for (const like of likes) likedReviewIds.add(like.review_id)
+    }
+
     const movieIds = new Set(pageReviews.map(row => row.movie_id))
     const movies = await Promise.all(
       Array.from(movieIds, async movieId => [movieId, await fetchReviewMovie(movieId)]),
@@ -231,10 +249,11 @@ router.get('/:username/reviews', async (req, res) => {
         movie: moviesById.get(row.movie_id),
         score: row.score,
         review: row.review,
+        liked: likedReviewIds.has(row.id),
         createdAt: row.created_at,
       })),
       page,
-      hasMore: reviews.length > limit,
+      hasMore: reviews.length > limit
     })
   } catch {
     return res.status(500).json({ error: 'Reviews failed to load.' })
