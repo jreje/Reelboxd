@@ -30,7 +30,7 @@ export default function NavigationBar() {
                         </SheetClose>
                         <ul className="flex flex-col gap-8 items-end mt-18 mr-6 text-lg">
                             <li><NavLink to="/" onClick={closeMenu} className={linkClass}>Home</NavLink></li>
-                            <li><a href="#" className="text-white">Sign In / Create Account</a></li>
+                            <li><NavLink to="/signin" onClick={closeMenu} className={linkClass}>Sign In / Create Account</NavLink></li>
                             <li><a href="#" className="text-white">Films</a></li>
                             <li><NavLink to="/recommendations" onClick={closeMenu} className={linkClass}>Recommendations</NavLink></li>
                             <li><NavLink to="/profile" onClick={closeMenu} className={linkClass}>Profile</NavLink></li>
