@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
-import { Button } from "../ui/button";
+import { Link } from "react-router-dom";
+import { cn } from "cn";
+import { buttonVariants } from "../ui/button";
 
 export default function HeroSection() {
 
@@ -36,7 +38,7 @@ export default function HeroSection() {
                 <span>Track the films you watch.</span>
                 <span>Tell your friends what's up.</span>
                 <span>Find your next film.</span>
-                <Button className="bg-reel-primary mx-8 py-6 text-lg font-semibold mt-4 font-sans">Get started -- It's free!</Button>
+                <Link to="/signup" className={cn(buttonVariants({ className: "bg-reel-primary mx-8 py-6 text-lg font-semibold mt-4 font-sans" }))}>Get started -- It's free!</Link>
             </div>
         </div>
 
