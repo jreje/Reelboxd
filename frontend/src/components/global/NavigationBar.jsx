@@ -3,6 +3,7 @@ import { Menu, X } from 'lucide-react'
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router";
 import { useSession } from "../../lib/useSession";
+import ReviewModal from "../review-page/ReviewModal";
 import { supabase } from "../../../supabase.js";
 
 export default function NavigationBar() {
@@ -34,28 +35,31 @@ export default function NavigationBar() {
                     <li><a href="#">Recommendations</a></li>
                     <li><a href="#">Members</a></li>
                 </ul> */}
-                <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-                    <SheetTrigger className="mr-4">
-                        <Menu size={32} className="text-white" />
-                    </SheetTrigger>
-                    <SheetContent showCloseButton={false} className="bg-reel-background [&>button]:text-white [&>button>svg]:size-24">
-                        <SheetClose className="absolute top-4 right-4 cursor-pointer">
-                            <X className="size-8!" />
-                        </SheetClose>
-                        <ul className="flex flex-col gap-8 items-end mt-18 mr-6 text-lg">
-                            <li><NavLink to="/" onClick={closeMenu} className={linkClass}>Home</NavLink></li>
-                            <li>
-                                {session
-                                    ? <button type="button" onClick={signOut} className="cursor-pointer text-white">Sign Out</button>
-                                    : <NavLink to="/signin" onClick={closeMenu} className={linkClass}>Sign In / Create Account</NavLink>}
-                            </li>
-                            <li><a href="#" className="text-white">Films</a></li>
-                            <li><NavLink to="/recommendations" onClick={closeMenu} className={linkClass}>Recommendations</NavLink></li>
-                            <li><NavLink to="/profile" onClick={closeMenu} className={linkClass}>Profile</NavLink></li>
-                            <li><a href="#" className="text-white">Members</a></li>
-                        </ul>
-                    </SheetContent>
-                </Sheet>
+                <div className="flex items-center gap-4">
+                    <ReviewModal />
+                    <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+                        <SheetTrigger className="mr-4">
+                            <Menu size={32} className="text-white" />
+                        </SheetTrigger>
+                        <SheetContent showCloseButton={false} className="bg-reel-background [&>button]:text-white [&>button>svg]:size-24">
+                            <SheetClose className="absolute top-4 right-4 cursor-pointer">
+                                <X className="size-8!" />
+                            </SheetClose>
+                            <ul className="flex flex-col gap-8 items-end mt-18 mr-6 text-lg">
+                                <li><NavLink to="/" onClick={closeMenu} className={linkClass}>Home</NavLink></li>
+                                <li>
+                                    {session
+                                        ? <button type="button" onClick={signOut} className="cursor-pointer text-white">Sign Out</button>
+                                        : <NavLink to="/signin" onClick={closeMenu} className={linkClass}>Sign In / Create Account</NavLink>}
+                                </li>
+                                <li><a href="#" className="text-white">Films</a></li>
+                                <li><NavLink to="/recommendations" onClick={closeMenu} className={linkClass}>Recommendations</NavLink></li>
+                                <li><NavLink to="/profile" onClick={closeMenu} className={linkClass}>Profile</NavLink></li>
+                                <li><a href="#" className="text-white">Members</a></li>
+                            </ul>
+                        </SheetContent>
+                    </Sheet>
+                </div>
             </nav>
             {/* <input className="border-black" type="text"></input> */}
         </header>

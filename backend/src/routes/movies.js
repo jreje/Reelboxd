@@ -30,10 +30,11 @@ router.get('/search/:movieName', async (req, res) => {
   try {
     const { results, total_results } = await fetchTmdb('/search/movie', { query, page: tmdbPage })
     const hasMore = page < MAX_PAGES && offset + PAGE_SIZE < total_results
-    const movies = results.slice(start, start + PAGE_SIZE).map(({ id, title, poster_path }) => ({
+    const movies = results.slice(start, start + PAGE_SIZE).map(({ id, title, poster_path, release_date }) => ({
       id,
       title,
       poster: poster_path ?? null,
+      releaseDate: release_date || null,
     }))
 
     return res.json({ page, hasMore, results: movies })
