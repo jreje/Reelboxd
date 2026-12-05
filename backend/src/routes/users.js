@@ -2,11 +2,12 @@ import express, { Router } from 'express'
 import { detectImageType, getAvatarUrl, getAvatarUrls, MAX_AVATAR_BYTES, uploadAvatar } from '../avatars.js'
 import auth from '../middleware/auth.js'
 import { parsePagination } from '../pagination.js'
-import { optionalReviewAuth, sendReviewPage } from '../review-list.js'
+import { fetchReviewMovie, optionalReviewAuth, sendReviewPage } from '../review-list.js'
 import { supabase } from '../supabase.js'
 
 const router = Router()
 const publicProfileColumns = 'username, display_name, created_at'
+const FAVORITE_FILMS = 4
 
 function publicProfile(user, avatarUrl) {
   return {
@@ -268,6 +269,32 @@ router.route('/:username/follow')
       return res.status(500).json({ error: 'Unfollow failed.' })
     }
   })
+
+router.get('/:username/favorites', async (req, res) => {
+  try {
+    const { data: user, error: userError } = await findUserId(req.params.username)
+    if (userError) throw userError
+    if (!user) return res.status(404).json({ error: 'User not found.' })
+
+    const { data: reviews, error } = await supabase
+      .from('reviews')
+      .select('movie_id, likes!inner(user_id)')
+      .eq('user_id', user.id)
+      .eq('likes.user_id', user.id)
+      .order('id', { ascending: false })
+      .limit(100)
+
+    if (error) throw error
+
+    const movieIds = [...new Set(reviews.map((review) => review.movie_id))].slice(0, FAVORITE_FILMS)
+    const movies = await Promise.all(movieIds.map(fetchReviewMovie))
+
+    return res.json({ films: movies.filter(Boolean) })
+  } catch (error) {
+    console.error(error)
+    return res.status(500).json({ error: 'Favorite films failed to load.' })
+  }
+})
 
 router.get('/:username/reviews', optionalReviewAuth, async (req, res) => {
   const pagination = parsePagination(req.query)

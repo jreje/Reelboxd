@@ -21,7 +21,7 @@ export default function Following({ username, count }) {
                                 src={followed.avatarUrl ?? DEFAULT_AVATAR}
                                 alt={followed.displayName}
                                 title={followed.displayName}
-                                className="size-8 rounded-full object-cover sm:size-16 md:size-20"
+                                className="size-8 rounded-full object-cover sm:size-16 md:size-20 lg:size-14"
                             />
                         </Link>
                     ))}

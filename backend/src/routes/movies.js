@@ -78,6 +78,37 @@ router.get('/random', async (req, res) => {
   }
 })
 
+router.get('/featured', async (_req, res) => {
+  try {
+    const { results } = await fetchTmdb('/trending/movie/week')
+    const movies = results
+      .filter((movie) => movie.poster_path)
+      .slice(0, 4)
+      .map(({ id, title, poster_path }) => ({ id, title, posterPath: poster_path }))
+
+    return res.json({ movies })
+  } catch {
+    return res.status(502).json({ error: 'Featured films are unavailable.' })
+  }
+})
+
+router.get('/spotlight', async (_req, res) => {
+  try {
+    const { results } = await fetchTmdb('/trending/movie/week')
+    const candidates = results.filter((movie) => movie.poster_path).slice(4, 10)
+
+    for (const { id } of candidates) {
+      const movie = await fetchTmdb(`/movie/${id}`, { append_to_response: 'videos' })
+      const hasTrailer = movie.videos.results.some((video) => video.site === 'YouTube' && video.type === 'Trailer')
+      if (hasTrailer) return res.json(movie)
+    }
+
+    return res.status(404).json({ error: 'No spotlight film right now.' })
+  } catch {
+    return res.status(502).json({ error: 'The spotlight is unavailable.' })
+  }
+})
+
 function validateMovieId(req, res, next) {
   const { movieId } = req.params
   if (!/^\d+$/.test(movieId) || Number(movieId) < 1 || Number(movieId) > 2_147_483_647) {
@@ -140,7 +171,7 @@ router.get('/:movieId', validateMovieId, async (req, res) => {
   const { movieId } = req.params
 
   try {
-    const movie = await fetchTmdb(`/movie/${movieId}`)
+    const movie = await fetchTmdb(`/movie/${movieId}`, { append_to_response: 'credits,videos' })
     return res.json(movie)
   } catch (error) {
     if (error instanceof TmdbHttpError && error.status === 404) {

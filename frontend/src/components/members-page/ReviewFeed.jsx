@@ -16,8 +16,8 @@ function usePending() {
     return [pending, setBusy];
 }
 
-export default function ReviewFeed({ query, emptyText, isSignedIn, profileUsername }) {
-    const [page, setPage] = useState({ before: null });
+export default function ReviewFeed({ endpoint = "/api/feed", cursorParam = "before", maxPosts, query, emptyText, isSignedIn, profileUsername }) {
+    const [page, setPage] = useState({ cursor: null });
     const [reviews, setReviews] = useState([]);
     const [result, setResult] = useState({ page: null, nextCursor: null, error: null });
     const [actionError, setActionError] = useState("");
@@ -29,11 +29,11 @@ export default function ReviewFeed({ query, emptyText, isSignedIn, profileUserna
     useEffect(() => {
         const controller = new AbortController();
         const params = new URLSearchParams(query);
-        if (page.before) params.set("before", page.before);
+        if (page.cursor) params.set(cursorParam, page.cursor);
 
         const load = async () => {
             try {
-                const body = await apiRequest(`/api/feed?${params}`, { signal: controller.signal });
+                const body = await apiRequest(`${endpoint}?${params}`, { signal: controller.signal });
                 if (controller.signal.aborted) return;
                 setReviews((current) => {
                     const known = new Set(current.map((post) => post.id));
@@ -49,7 +49,7 @@ export default function ReviewFeed({ query, emptyText, isSignedIn, profileUserna
 
         load();
         return () => controller.abort();
-    }, [query, page]);
+    }, [endpoint, cursorParam, query, page]);
 
     const updatePosts = (matches, change) => {
         setReviews((current) => current.map((post) => matches(post) ? change(post) : post));
@@ -116,7 +116,7 @@ export default function ReviewFeed({ query, emptyText, isSignedIn, profileUserna
             )}
 
             <div className="flex flex-col divide-y divide-reel-second-gray">
-                {reviews.map((post) => (
+                {reviews.slice(0, maxPosts).map((post) => (
                     <FeedPost
                         key={post.id}
                         post={post}
@@ -142,10 +142,10 @@ export default function ReviewFeed({ query, emptyText, isSignedIn, profileUserna
                 </div>
             )}
 
-            {!isLoading && !result.error && result.nextCursor && (
+            {!maxPosts && !isLoading && !result.error && result.nextCursor && (
                 <button
                     type="button"
-                    onClick={() => setPage({ before: result.nextCursor })}
+                    onClick={() => setPage({ cursor: result.nextCursor })}
                     className="my-4 w-full cursor-pointer rounded-sm bg-reel-second-gray py-3 text-sm font-semibold text-white uppercase hover:bg-reel-secondary"
                 >
                     Load more

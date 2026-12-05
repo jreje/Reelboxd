@@ -10,7 +10,7 @@ export default function FilmDNACounterComponent() {
     ]
 
     return (
-        <div className="flex flex-col gap-12 my-8 border-b-1 border-second-gray pb-6">
+        <div className="flex flex-col gap-12 my-8 border-b-1 border-second-gray pb-6 md:flex-row md:flex-wrap md:justify-around md:gap-4 lg:flex-col lg:gap-8">
             {error && <p role="alert" className="text-center text-sm text-reel-orange">{error}</p>}
             {stats.map(({ label, value }) => (
                 <div key={label} className="flex flex-col text-center text-white">
