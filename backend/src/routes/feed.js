@@ -5,6 +5,8 @@ import { supabase } from '../supabase.js'
 
 const router = Router()
 const PAGE_SIZE = 10
+const RECENT_FILMS = 8
+const BATCH_SIZE = 1000
 
 async function loadFollowedIds(userId) {
   const { data, error } = await supabase
@@ -69,8 +71,40 @@ async function loadMovies(movieIds) {
   ))
 }
 
+async function loadReviewedMovieIds() {
+  const movieIds = new Set()
+
+  for (let offset = 0; ; offset += BATCH_SIZE) {
+    const { data, error } = await supabase
+      .from('reviews')
+      .select('movie_id')
+      .order('id', { ascending: false })
+      .range(offset, offset + BATCH_SIZE - 1)
+
+    if (error) throw error
+    for (const row of data) movieIds.add(row.movie_id)
+    if (data.length < BATCH_SIZE) return [...movieIds]
+  }
+}
+
+router.get('/recent', async (_req, res) => {
+  try {
+    const movieIds = await loadReviewedMovieIds()
+    const recentIds = movieIds.slice(0, RECENT_FILMS)
+    const movies = await loadMovies(recentIds)
+
+    return res.json({
+      films: recentIds.map((movieId) => movies.get(movieId)).filter(Boolean),
+      filmCount: movieIds.length,
+    })
+  } catch (error) {
+    console.error(error)
+    return res.status(500).json({ error: 'Recent reviews failed to load.' })
+  }
+})
+
 router.get('/', optionalReviewAuth, async (req, res) => {
-  const { filter = 'all', before, author, likedBy } = req.query
+  const { filter = 'all', before, author, likedBy, movie } = req.query
   const viewerId = res.locals.user?.id
 
   if (filter !== 'all' && filter !== 'following') {
@@ -81,6 +115,9 @@ router.get('/', optionalReviewAuth, async (req, res) => {
   }
   if ([author, likedBy].some((name) => name !== undefined && (typeof name !== 'string' || !name))) {
     return res.status(400).json({ error: 'author and likedBy must be usernames.' })
+  }
+  if (movie !== undefined && (typeof movie !== 'string' || !/^[1-9]\d{0,8}$/.test(movie))) {
+    return res.status(400).json({ error: 'movie must be a movie ID.' })
   }
   if (filter === 'following' && !viewerId) {
     return res.status(401).json({ error: 'Sign in to see people you follow.' })
@@ -108,7 +145,8 @@ router.get('/', optionalReviewAuth, async (req, res) => {
 
     if (authorId) query = query.eq('user_id', authorId)
     if (likerId) query = query.eq('likes.user_id', likerId)
-    if (viewerId && !authorId && !likerId) query = query.neq('user_id', viewerId)
+    if (movie) query = query.eq('movie_id', movie)
+    if (viewerId && !authorId && !likerId && !movie) query = query.neq('user_id', viewerId)
     if (filter === 'following') query = query.in('user_id', followedIds)
     if (before) query = query.lt('id', before)
 
