@@ -4,6 +4,7 @@ import moviesRouter from './routes/movies.js'
 import usersRouter from './routes/users.js'
 import reviewsRouter from './routes/reviews.js'
 import recommendationsRouter from './routes/recommendations.js'
+import feedRouter from './routes/feed.js'
 import auth from './middleware/auth.js'
 
 const app = express()
@@ -21,6 +22,7 @@ app.get('/health', (_request, response) => {
 })
 
 app.use('/api/movies', moviesRouter)
+app.use('/api/feed', feedRouter)
 app.use('/api/users', usersRouter)
 app.use('/api/reviews', auth, reviewsRouter)
 app.use('/api/recommendations', auth, recommendationsRouter)

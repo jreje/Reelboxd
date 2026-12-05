@@ -1,0 +1,133 @@
+import { Router } from 'express'
+import { getAvatarUrls } from '../avatars.js'
+import { fetchReviewMovie, optionalReviewAuth } from '../review-list.js'
+import { supabase } from '../supabase.js'
+
+const router = Router()
+const PAGE_SIZE = 10
+
+async function loadFollowedIds(userId) {
+  const { data, error } = await supabase
+    .from('follows')
+    .select('followed_id')
+    .eq('follower_id', userId)
+
+  if (error) throw error
+  return data.map((row) => row.followed_id)
+}
+
+async function countLikes(reviewId) {
+  const { count, error } = await supabase
+    .from('likes')
+    .select('*', { count: 'exact', head: true })
+    .eq('review_id', reviewId)
+
+  if (error) throw error
+  return count ?? 0
+}
+
+async function loadLikedIds(userId, reviewIds) {
+  if (!userId || reviewIds.length === 0) return new Set()
+
+  const { data, error } = await supabase
+    .from('likes')
+    .select('review_id')
+    .eq('user_id', userId)
+    .in('review_id', reviewIds)
+
+  if (error) throw error
+  return new Set(data.map((like) => like.review_id))
+}
+
+async function loadAuthors(userIds) {
+  if (userIds.length === 0) return new Map()
+
+  const [{ data, error }, avatarUrls] = await Promise.all([
+    supabase.from('users').select('id, username, display_name').in('id', userIds),
+    getAvatarUrls(userIds),
+  ])
+
+  if (error) throw error
+
+  return new Map(data.map((user) => [user.id, {
+    username: user.username,
+    displayName: user.display_name,
+    avatarUrl: avatarUrls.get(user.id) ?? null,
+  }]))
+}
+
+async function loadMovies(movieIds) {
+  return new Map(await Promise.all(
+    movieIds.map(async (movieId) => [movieId, await fetchReviewMovie(movieId).catch(() => null)]),
+  ))
+}
+
+router.get('/', optionalReviewAuth, async (req, res) => {
+  const { filter = 'all', before } = req.query
+  const viewerId = res.locals.user?.id
+
+  if (filter !== 'all' && filter !== 'following') {
+    return res.status(400).json({ error: 'filter must be "all" or "following".' })
+  }
+  if (before !== undefined && (typeof before !== 'string' || !/^[1-9]\d{0,17}$/.test(before))) {
+    return res.status(400).json({ error: 'before must be a review ID.' })
+  }
+  if (filter === 'following' && !viewerId) {
+    return res.status(401).json({ error: 'Sign in to see people you follow.' })
+  }
+
+  try {
+    const followedIds = viewerId ? await loadFollowedIds(viewerId) : []
+
+    if (filter === 'following' && followedIds.length === 0) {
+      return res.json({ reviews: [], nextCursor: null })
+    }
+
+    let query = supabase
+      .from('reviews')
+      .select('id, user_id, movie_id, score, review, created_at')
+      .order('id', { ascending: false })
+      .limit(PAGE_SIZE + 1)
+
+    if (viewerId) query = query.neq('user_id', viewerId)
+    if (filter === 'following') query = query.in('user_id', followedIds)
+    if (before) query = query.lt('id', before)
+
+    const { data: rows, error } = await query
+    if (error) throw error
+
+    const pageRows = rows.slice(0, PAGE_SIZE)
+    const reviewIds = pageRows.map((row) => row.id)
+
+    const [authors, movies, likedIds, likeCounts] = await Promise.all([
+      loadAuthors([...new Set(pageRows.map((row) => row.user_id))]),
+      loadMovies([...new Set(pageRows.map((row) => row.movie_id))]),
+      loadLikedIds(viewerId, reviewIds),
+      Promise.all(reviewIds.map(countLikes)),
+    ])
+
+    const followed = new Set(followedIds)
+    const reviews = pageRows.map((row, index) => ({
+      id: row.id,
+      movie: movies.get(row.movie_id) ?? null,
+      author: authors.has(row.user_id)
+        ? { ...authors.get(row.user_id), followed: followed.has(row.user_id) }
+        : null,
+      score: row.score,
+      review: row.review,
+      createdAt: row.created_at,
+      liked: likedIds.has(row.id),
+      likeCount: likeCounts[index],
+    }))
+
+    return res.json({
+      reviews: reviews.filter((review) => review.author),
+      nextCursor: rows.length > PAGE_SIZE ? pageRows.at(-1).id : null,
+    })
+  } catch (error) {
+    console.error(error)
+    return res.status(500).json({ error: 'The feed failed to load.' })
+  }
+})
+
+export default router
