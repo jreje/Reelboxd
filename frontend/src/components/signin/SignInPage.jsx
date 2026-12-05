@@ -9,22 +9,25 @@ export default function SignInPage() {
     const [error, setError] = useState("");
     const navigate = useNavigate();
 
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
     const logIn = async () => {
         setError("");
+        setIsSubmitting(true);
 
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email: email,
-            password: password
-        });
+        try {
+            const { error } = await supabase.auth.signInWithPassword({
+                email: email.trim(),
+                password
+            });
+            if (error) throw error;
 
-        if (error) {
+            navigate("/", { replace: true });
+        } catch (error) {
             setError(error.message);
-            return;
+        } finally {
+            setIsSubmitting(false);
         }
-
-        navigate("/", { replace: true });
-
-        // This should be about it for logging in I think.
     }
 
     return (
@@ -33,7 +36,8 @@ export default function SignInPage() {
             title="Welcome back."
             onSubmit={logIn}
             error={error}
-            submitText="Log In"
+            submitText={isSubmitting ? "Logging in..." : "Log In"}
+            isSubmitting={isSubmitting}
             footer={<>New to Reelboxd? <Link to="/signup" className="text-white underline">Create an account</Link></>}
         >
             <AuthField label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} />
